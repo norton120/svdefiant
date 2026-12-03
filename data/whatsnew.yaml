@@ -133,3 +133,8 @@ entries:
     url: "/blog/hazardous-journey/"
     summary: "Plans for Defiant's voyage south from New Bern through Charleston to Miami over the next six months."
     source: "blog"
+  - date: "2026-12-03"
+    title: "The Rigger & Oriental"
+    url: "/blog/rigger-and-oriental/"
+    summary: "Defiant gets rigging repairs and heads back to sea from North Carolina."
+    source: "blog"
