@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T11:51:06-05:00",
+  "generated_at": "2026-12-08T11:32:24-05:00",
   "lane_order": [
     "electrical",
     "rigging",
@@ -15,14 +15,6 @@
   ],
   "days": [
     {
-      "date": "2026-12-05",
-      "label": "Sat Dec 5",
-      "events": [],
-      "weather": null,
-      "lanes": [],
-      "task_count": 0
-    },
-    {
       "date": "2026-12-06",
       "label": "Sun Dec 6",
       "events": [],
@@ -32,7 +24,7 @@
     },
     {
       "date": "2026-12-07",
-      "label": "Today",
+      "label": "Mon Dec 7",
       "events": [],
       "weather": null,
       "lanes": [],
@@ -40,7 +32,7 @@
     },
     {
       "date": "2026-12-08",
-      "label": "Tomorrow",
+      "label": "Today",
       "events": [],
       "weather": null,
       "lanes": [],
@@ -48,7 +40,7 @@
     },
     {
       "date": "2026-12-09",
-      "label": "Wed Dec 9",
+      "label": "Tomorrow",
       "events": [],
       "weather": null,
       "lanes": [],
@@ -89,6 +81,14 @@
     {
       "date": "2026-12-14",
       "label": "Mon Dec 14",
+      "events": [],
+      "weather": null,
+      "lanes": [],
+      "task_count": 0
+    },
+    {
+      "date": "2026-12-15",
+      "label": "Tue Dec 15",
       "events": [],
       "weather": null,
       "lanes": [],
