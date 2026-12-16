@@ -148,3 +148,8 @@ entries:
     url: "/blog/Choppers-and-santas/"
     summary: "New post on the ICW leg through North Carolina—highlights include military helicopters, running aground, and Carolina Beach's holiday flotilla."
     source: "blog"
+  - date: "2026-12-16"
+    title: "Skinny Water & Charleston"
+    url: "/blog/charleston/"
+    summary: "New post about navigating shallow ICW waters and arriving at Charleston's megadock."
+    source: "blog"
