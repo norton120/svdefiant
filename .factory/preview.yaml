@@ -1,0 +1,6 @@
+# GitFury demo preview: see docs/previews.md in pirate-baby/GitFury.
+# Builds the same image as the `blog` service in docker-compose.yml.
+dockerfile: Dockerfile
+port: 1313
+health: /
+command: sh ./startup.sh preview
