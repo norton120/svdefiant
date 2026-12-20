@@ -67,7 +67,11 @@ jobs:
             fi
           done <<< "$CHANGED"
 
-          DIFF=$(git diff "$BEFORE" "$AFTER" -- 'content/' ':(exclude)content/whatsnew' | head -c 200000)
+          # SVGs (e.g. planner/map.svg) embed base64 map tiles: noise for a changelog.
+          # Diff to a file, then truncate: piping into `head` SIGPIPEs git diff
+          # under pipefail once the diff passes the limit.
+          git diff "$BEFORE" "$AFTER" -- 'content/' ':(exclude)content/whatsnew' ':(exclude)*.svg' > "$RUNNER_TEMP/content.diff"
+          DIFF=$(head -c 200000 "$RUNNER_TEMP/content.diff")
           STAT=$(git diff --stat "$BEFORE" "$AFTER" -- 'content/' ':(exclude)content/whatsnew')
 
           {

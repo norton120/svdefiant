@@ -93,7 +93,7 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="state_set",
-        description="Set one state field via HA service call. NOTE: location.lat/lon are auto-fed by SignalK every ~60s; manual writes only stick when SK is offline. mode.status is also auto-set by HA automations on shore-power and SoG > 1kt.",
+        description="Set one state field in ~/.defiant/state-cache.toml. Prefer state_sync for location.lat/lon (pulls from Signal K); set location.name and mode.status by hand.",
         inputSchema={
             "type": "object",
             "properties": {
@@ -104,6 +104,11 @@ TOOLS: list[Tool] = [
             "required": ["key", "value"],
             "additionalProperties": False,
         },
+    ),
+    Tool(
+        name="state_sync",
+        description="Pull location.lat/lon from Signal K on the plotter (LAN only) into boat state. Clears location.name if the boat moved >1 nm from where it was named. Errors if Signal K is unreachable (state unchanged).",
+        inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
     Tool(
         name="state_stale",
@@ -691,6 +696,9 @@ def _build_argv(name: str, args: dict) -> tuple[list[str], list[Path]]:
         return ["state", "get", args["key"]], tmp
     if name == "state_set":
         return ["state", "set", args["key"], args["value"]], tmp
+    if name == "state_sync":
+        return ["state", "sync"], tmp
+
     if name == "state_stale":
         return ["state", "stale", "--max", "3d"], tmp
 
