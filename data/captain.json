@@ -1,0 +1,171 @@
+{
+  "generated": "2026-12-20",
+  "rule": "Days with at least 4 confirmed hours underway on a vessel.",
+  "total_days": 22,
+  "average_hours": 7.4,
+  "waters": {
+    "shoreward": 22,
+    "seaward": 0,
+    "great_lakes": 0
+  },
+  "years": [
+    {
+      "year": 2026,
+      "days": 22
+    }
+  ],
+  "licences": [
+    {
+      "name": "OUPV inland",
+      "status": "not_yet",
+      "requirements": [
+        {
+          "label": "Total days",
+          "count": 22,
+          "required": 360
+        },
+        {
+          "label": "Days in the last 3 years",
+          "note": "since 2023-12-20",
+          "count": 22,
+          "required": 90
+        }
+      ]
+    },
+    {
+      "name": "OUPV near coastal",
+      "status": "not_yet",
+      "requirements": [
+        {
+          "label": "Total days",
+          "count": 22,
+          "required": 360
+        },
+        {
+          "label": "Seaward days",
+          "count": 0,
+          "required": 90
+        },
+        {
+          "label": "Days in the last 3 years",
+          "note": "since 2023-12-20",
+          "count": 22,
+          "required": 90
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "date": "2026-06-17",
+      "all": 1,
+      "seaward": 0
+    },
+    {
+      "date": "2026-06-20",
+      "all": 2,
+      "seaward": 0
+    },
+    {
+      "date": "2026-07-27",
+      "all": 3,
+      "seaward": 0
+    },
+    {
+      "date": "2026-07-28",
+      "all": 4,
+      "seaward": 0
+    },
+    {
+      "date": "2026-07-29",
+      "all": 5,
+      "seaward": 0
+    },
+    {
+      "date": "2026-10-21",
+      "all": 6,
+      "seaward": 0
+    },
+    {
+      "date": "2026-10-22",
+      "all": 7,
+      "seaward": 0
+    },
+    {
+      "date": "2026-10-23",
+      "all": 8,
+      "seaward": 0
+    },
+    {
+      "date": "2026-10-24",
+      "all": 9,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-01",
+      "all": 10,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-02",
+      "all": 11,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-03",
+      "all": 12,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-04",
+      "all": 13,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-05",
+      "all": 14,
+      "seaward": 0
+    },
+    {
+      "date": "2026-11-06",
+      "all": 15,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-01",
+      "all": 16,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-03",
+      "all": 17,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-06",
+      "all": 18,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-09",
+      "all": 19,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-11",
+      "all": 20,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-13",
+      "all": 21,
+      "seaward": 0
+    },
+    {
+      "date": "2026-12-14",
+      "all": 22,
+      "seaward": 0
+    }
+  ],
+  "footnote": "Requirements transcribed from 46 CFR 11.467; check them against the current regulations before applying."
+}
