@@ -17,3 +17,5 @@ We have lived aboard _Defiant_ since her purchase in September of 2025, working 
 **[Bash the Dog](/gallery/doggo):** Bash is at finding places to sleep while underway. _Defiant_ will help him fulfil a lifelong goal of peeing on a tree,hydrant, or 'no dogs' sign in every corner of the globe. 
 
 This is our journey.
+
+{{< captain-progress >}}

@@ -1,0 +1,138 @@
+{{- /*
+  Captain's licence progress panel, rendered from data/captain.json.
+
+  data/captain.json is owned by the personal app (utils Pi, "logs" feature):
+  it overwrites the whole file and pushes to main whenever logs are confirmed.
+  The site only displays the numbers; every count, including the 3-year
+  windows, is computed by the personal app. Contract:
+
+    generated      "YYYY-MM-DD"  date the snapshot was produced
+    rule           string        what counts as a qualifying day
+    total_days     int           qualifying days in total
+    average_hours  number        average hours underway per qualifying day
+    waters         {shoreward, seaward, great_lakes: int}  sum == total_days
+    years          [{year: int, days: int}]                sum == total_days
+    licences       [{name, status: "earned"|"not_yet",
+                     requirements: [{label, note?, count: int, required: int}]}]
+    series         [{date: "YYYY-MM-DD", all: int, seaward: int}]
+                   one per qualifying day, ascending, running totals
+    footnote       string, optional
+
+  Renders nothing when the file is absent, so the About page still builds.
+*/ -}}
+{{- with site.Data.captain -}}
+{{- $d := . -}}
+<style>
+  .captain { border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.25rem 1.5rem; margin: 2rem 0; }
+  :is(.dark) .captain { border-color: #334155; }
+  .captain h2 { margin-top: 0; }
+  .captain .muted { color: #64748b; }
+  :is(.dark) .captain .muted { color: #94a3b8; }
+  .captain .lic-head { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0.25rem; }
+  .captain .lic-head h4 { margin: 0; }
+  .captain .badge { font-size: 0.8rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+  .captain .badge.earned { background: #dcfce7; color: #166534; }
+  :is(.dark) .captain .badge { background: #1e1b4b; color: #c7d2fe; }
+  :is(.dark) .captain .badge.earned { background: #14532d; color: #bbf7d0; }
+  .captain .req { margin: 0.4rem 0; }
+  .captain .req-row { display: flex; justify-content: space-between; font-size: 0.95rem; }
+  .captain .req-row .num { font-variant-numeric: tabular-nums; }
+  .captain .bar { height: 0.5rem; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+  :is(.dark) .captain .bar { background: #1e293b; }
+  .captain .bar > span { display: block; height: 100%; border-radius: 999px; background: #3b63e0; }
+  .captain svg { width: 100%; height: auto; font-size: 11px; }
+  .captain svg text { fill: currentColor; }
+  .captain .legend { display: flex; gap: 1rem; font-size: 0.85rem; }
+  .captain .legend i { display: inline-block; width: 1rem; height: 2px; vertical-align: middle; margin-right: 0.3rem; }
+  .captain table { font-size: 0.85rem; }
+  .captain .foot { font-size: 0.85rem; }
+</style>
+<section class="captain" id="captain-progress">
+  <h2>Qualifying days</h2>
+  <p class="muted">{{ $d.rule }}</p>
+  <p><strong>{{ $d.total_days }}</strong> days in total, averaging {{ printf "%.1f" (float $d.average_hours) }} h underway.</p>
+  <p class="muted">Shoreward: {{ $d.waters.shoreward }} · Seaward: {{ $d.waters.seaward }} · Great Lakes: {{ $d.waters.great_lakes }}</p>
+  <p class="muted">{{ range $i, $y := $d.years }}{{ if $i }} · {{ end }}{{ $y.year }}: {{ $y.days }}{{ end }}</p>
+  <p class="muted"><small>As of {{ $d.generated }}</small></p>
+
+  <h3>License progress</h3>
+  {{- range $d.licences }}
+  <div class="lic-head">
+    <h4>{{ .name }}</h4>
+    <span class="badge{{ if eq .status "earned" }} earned{{ end }}">{{ if eq .status "earned" }}earned{{ else }}not yet{{ end }}</span>
+  </div>
+  {{- range .requirements }}
+  {{- $pct := math.Min 100 (div (mul 100.0 .count) .required) }}
+  <div class="req">
+    <div class="req-row">
+      <span>{{ .label }}{{ with .note }} <span class="muted">({{ . }})</span>{{ end }}</span>
+      <span class="num muted">{{ .count }} / {{ .required }}</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ .required }}" aria-valuenow="{{ .count }}"><span style="width: {{ printf "%.1f" $pct }}%"></span></div>
+  </div>
+  {{- end }}
+  {{- end }}
+
+  {{- with $d.series }}
+  {{- $series := . }}
+  {{- $W := 600.0 }}{{ $H := 200.0 }}
+  {{- $L := 30.0 }}{{ $R := 520.0 }}{{ $T := 10.0 }}{{ $B := 175.0 }}
+  {{- $t0 := (time (index $series 0).date).Unix }}
+  {{- $t1 := (time $d.generated).Unix }}
+  {{- $lastT := (time (index $series (sub (len $series) 1)).date).Unix }}
+  {{- if lt $t1 $lastT }}{{ $t1 = $lastT }}{{ end }}
+  {{- $span := math.Max 1 (sub $t1 $t0) }}
+  {{- $last := index $series (sub (len $series) 1) }}
+  {{- $yMax := math.Max 10 (mul 10 (math.Ceil (div (mul 1.2 $last.all) 10))) }}
+  {{- $xs := div (sub $R $L) $span }}
+  {{- $ys := div (sub $B $T) $yMax }}
+  {{- $allPath := printf "M%.1f %.1f" $L $B }}
+  {{- $seaPath := printf "M%.1f %.1f" $L $B }}
+  {{- range $series }}
+    {{- $x := add $L (mul $xs (sub (time .date).Unix $t0)) }}
+    {{- $allPath = printf "%s H%.1f V%.1f" $allPath $x (sub $B (mul $ys .all)) }}
+    {{- $seaPath = printf "%s H%.1f V%.1f" $seaPath $x (sub $B (mul $ys .seaward)) }}
+  {{- end }}
+  {{- $allPath = printf "%s H%.1f" $allPath $R }}
+  {{- $seaPath = printf "%s H%.1f" $seaPath $R }}
+  <h3>Qualifying days over time</h3>
+  <div class="legend muted"><span><i style="background:#3b63e0"></i>All days</span><span><i style="background:#e0703b"></i>Seaward</span></div>
+  <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Cumulative qualifying days: {{ $last.all }} in total, {{ $last.seaward }} seaward">
+    {{- range slice 0.0 0.5 1.0 }}
+    {{- $y := sub $B (mul (sub $B $T) .) }}
+    <line x1="{{ $L }}" x2="{{ $R }}" y1="{{ $y }}" y2="{{ $y }}" stroke="#94a3b8" stroke-opacity="0.3" />
+    <text x="{{ sub $L 6 }}" y="{{ add $y 4 }}" text-anchor="end" opacity="0.7">{{ mul $yMax . }}</text>
+    {{- end }}
+    {{- $month0 := time (printf "%s-01" ((time (index $series 0).date).Format "2006-01")) }}
+    {{- $firstTick := true }}
+    {{- range seq 1 120 }}
+    {{- $m := $month0.AddDate 0 . 0 }}
+    {{- if le $m.Unix $t1 }}
+    {{- $x := add $L (mul $xs (sub $m.Unix $t0)) }}
+    <text x="{{ printf "%.1f" $x }}" y="{{ add $B 16 }}" text-anchor="middle" opacity="0.7">{{ if or $firstTick (eq ($m.Format "01") "01") }}{{ $m.Format "Jan 2006" }}{{ else }}{{ $m.Format "Jan" }}{{ end }}</text>
+    {{- $firstTick = false }}
+    {{- end }}
+    {{- end }}
+    <path d="{{ $seaPath }}" fill="none" stroke="#e0703b" stroke-width="2" />
+    <path d="{{ $allPath }}" fill="none" stroke="#3b63e0" stroke-width="2" />
+    <text x="{{ add $R 6 }}" y="{{ add (sub $B (mul $ys $last.all)) 4 }}" font-weight="700">{{ $last.all }} all</text>
+    <text x="{{ add $R 6 }}" y="{{ add (sub $B (mul $ys $last.seaward)) 4 }}" font-weight="700">{{ $last.seaward }} seaward</text>
+  </svg>
+  <details>
+    <summary>Table view</summary>
+    <table>
+      <thead><tr><th>Date</th><th>All days</th><th>Seaward</th></tr></thead>
+      <tbody>
+        {{- range $series }}
+        <tr><td>{{ .date }}</td><td>{{ .all }}</td><td>{{ .seaward }}</td></tr>
+        {{- end }}
+      </tbody>
+    </table>
+  </details>
+  {{- end }}
+
+  {{- with $d.footnote }}
+  <p class="muted foot">{{ . }}</p>
+  {{- end }}
+</section>
+{{- end -}}
