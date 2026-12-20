@@ -14,6 +14,7 @@ Subcommands:
   calendar day-level events the agent should respect when scheduling
   cart     parts shopping list (ASINs on disk; review on the work-log cart page)
   photo    Ente photo inbox (album sync'd by ente CLI; list/archive)
+  map      render the What's Next route map (state location + data/route.json)
 
 Cache, ack, calendar, and wiki files live under DEFIANT_HOME (default: ~/.defiant).
 """
@@ -51,6 +52,12 @@ PHOTO_EXTS = PHOTO_IMAGE_EXTS + PHOTO_VIDEO_EXTS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INBOX_SCRIPT = REPO_ROOT / "scripts" / "inbox.py"
+ROUTE_FILE = REPO_ROOT / "data" / "route.json"
+MAP_SVG = REPO_ROOT / "content" / "planner" / "map.svg"
+# Signal K on the plotter Pi (LAN only). Override with DEFIANT_SIGNALK_URL.
+SIGNALK_URLS = ([os.environ["DEFIANT_SIGNALK_URL"]] if os.environ.get("DEFIANT_SIGNALK_URL")
+                else ["http://plotter.defiant:3000", "http://openplotter.local:3000"])
+RENAME_AFTER_NM = 1.0  # moved further than this from location.name → name is stale
 
 
 MODE_VALUES = ("underway", "anchored", "moored", "docked", "hauled-out")
@@ -230,6 +237,62 @@ def cmd_state_stale(args, state):
     for s, why in stale:
         print(f"stale: {s} ({why})", file=sys.stderr)
     sys.exit(1)
+
+
+def fetch_signalk_position() -> dict | None:
+    """{lat, lon, timestamp, url} from Signal K, or None if no server answers."""
+    for base in SIGNALK_URLS:
+        url = base.rstrip("/") + "/signalk/v1/api/vessels/self/navigation/position"
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r:
+                data = json.load(r)
+            v = data["value"]
+            return {"lat": float(v["latitude"]), "lon": float(v["longitude"]),
+                    "timestamp": data.get("timestamp"), "url": base}
+        except Exception:
+            continue
+    return None
+
+
+def _distance_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 3440.065 * math.asin(math.sqrt(a))
+
+
+def sync_location_from_signalk(state: dict) -> dict | None:
+    """Write Signal K's position into state.location. Clears location.name once
+    the boat has moved more than RENAME_AFTER_NM from where it was named.
+    Returns a receipt, or None if Signal K is unreachable (state untouched)."""
+    pos = fetch_signalk_position()
+    if pos is None:
+        return None
+    loc = state.setdefault("location", {})
+    moved_nm = None
+    if "lat" in loc and "lon" in loc:
+        moved_nm = round(_distance_nm(loc["lat"], loc["lon"], pos["lat"], pos["lon"]), 1)
+    renamed_from = None
+    if loc.get("name") and (moved_nm is None or moved_nm > RENAME_AFTER_NM):
+        renamed_from = loc["name"]
+        loc["name"] = ""
+    loc["lat"], loc["lon"] = pos["lat"], pos["lon"]
+    loc["updated"] = now_iso()
+    save_state(state)
+    return {"source": pos["url"], "fix_time": pos["timestamp"], "lat": pos["lat"],
+            "lon": pos["lon"], "moved_nm": moved_nm, "name": loc.get("name", ""),
+            "name_cleared": renamed_from}
+
+
+def cmd_state_sync(args, state):
+    receipt = sync_location_from_signalk(state)
+    if receipt is None:
+        die("Signal K unreachable (tried " + ", ".join(SIGNALK_URLS) + "); state unchanged")
+    print(json.dumps(receipt, indent=2))
+    if receipt["name_cleared"]:
+        print(f"note: moved {receipt['moved_nm']} nm, cleared stale location.name "
+              f"{receipt['name_cleared']!r}; set a new one with "
+              "`defiant state set location.name ...`", file=sys.stderr)
 
 
 # --- inbox -----------------------------------------------------------------
@@ -2219,6 +2282,72 @@ def cmd_photo_archive(args):
     }, indent=2))
 
 
+# --- map -------------------------------------------------------------------
+
+def _parse_stop(spec: str) -> dict:
+    """"LAT,LON,NAME" → {name, lat, lon}."""
+    try:
+        lat, lon, name = spec.split(",", 2)
+        return {"name": name.strip(), "lat": float(lat), "lon": float(lon)}
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"bad stop {spec!r}; use LAT,LON,NAME")
+
+
+def load_route() -> list[dict]:
+    if not ROUTE_FILE.exists():
+        return []
+    return json.loads(ROUTE_FILE.read_text()).get("stops", [])
+
+
+def cmd_map(args, state):
+    """Render content/planner/map.svg from state location + upcoming stops.
+
+    --stop (repeatable, in visit order) replaces data/route.json first; with no
+    --stop the existing route is re-rendered against the current location."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import mapfigure
+
+    synced = None
+    if not args.no_sync:
+        synced = sync_location_from_signalk(state)
+        if synced is None:
+            print("warning: Signal K unreachable; using stored location", file=sys.stderr)
+    loc = state.get("location", {})
+    if "lat" not in loc or "lon" not in loc:
+        die("no location in state; run `defiant state set location.lat/lon` first")
+    if args.stop:
+        atomic_write_bytes(ROUTE_FILE, (json.dumps({"stops": args.stop}, indent=2) + "\n").encode())
+    stops = load_route()
+    if not stops:
+        die(f"no stops: pass --stop LAT,LON,NAME (repeatable) or fill {ROUTE_FILE}")
+
+    here = {"lat": loc["lat"], "lon": loc["lon"], "name": loc.get("name") or "Defiant"}
+    svg = mapfigure.render_map_svg(here, stops)
+    changed = not MAP_SVG.exists() or MAP_SVG.read_text() != svg
+    if changed:
+        atomic_write_bytes(MAP_SVG, svg.encode())
+
+    upd = loc.get("updated")
+    age_days = None
+    if upd:
+        age_days = (datetime.now(timezone.utc)
+                    - datetime.fromisoformat(upd.replace("Z", "+00:00"))).days
+    print(json.dumps({
+        "here": here,
+        "location_source": synced["source"] if synced else "state (not synced)",
+        "location_updated": upd,
+        "location_age_days": age_days,
+        "stops": stops,
+        "route_file": str(ROUTE_FILE.relative_to(REPO_ROOT)),
+        "out": str(MAP_SVG.relative_to(REPO_ROOT)),
+        "changed": changed,
+        "tiles_embedded": svg.count("<image "),
+    }, indent=2))
+    if age_days is not None and age_days > 3:
+        print(f"warning: location is {age_days}d old; map may show the wrong spot",
+              file=sys.stderr)
+
+
 # --- main ------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2246,6 +2375,9 @@ def build_parser() -> argparse.ArgumentParser:
     sv_set.add_argument("key", help="section.field, e.g. mode.status")
     sv_set.add_argument("value")
     sv_set.set_defaults(func=cmd_state_set, needs_state=True)
+
+    sv_sync = sv.add_parser("sync", help="pull location.lat/lon from Signal K on the plotter")
+    sv_sync.set_defaults(func=cmd_state_sync, needs_state=True)
 
     sv_stale = sv.add_parser("stale", help="exit nonzero if any watched section is stale")
     sv_stale.add_argument("--max", default="3d", help="max age (NNd|NNh|NNm), default 3d")
@@ -2476,6 +2608,14 @@ def build_parser() -> argparse.ArgumentParser:
     weather.add_argument("--no-tides", action="store_true",
                          help="omit tides even when underway")
     weather.set_defaults(func=cmd_weather, needs_state=True)
+
+    # --- map ---
+    mp = nouns.add_parser("map", help="render the What's Next route map")
+    mp.add_argument("--stop", action="append", type=_parse_stop, default=[],
+                    help="LAT,LON,NAME; repeat in visit order. Replaces data/route.json")
+    mp.add_argument("--no-sync", action="store_true",
+                    help="don't pull position from Signal K; use stored state as-is")
+    mp.set_defaults(func=cmd_map, needs_state=True)
 
     # --- wiki ---
     wiki = nouns.add_parser("wiki", help="local wiki search/edit (auto-clones on first use)")

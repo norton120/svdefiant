@@ -1,0 +1,14 @@
+{
+  "stops": [
+    {
+      "name": "Beaufort, SC",
+      "lat": 32.4316,
+      "lon": -80.6698
+    },
+    {
+      "name": "St. Augustine",
+      "lat": 29.8947,
+      "lon": -81.3145
+    }
+  ]
+}
