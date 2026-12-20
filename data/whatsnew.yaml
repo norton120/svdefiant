@@ -153,3 +153,8 @@ entries:
     url: "/blog/charleston/"
     summary: "New post about navigating shallow ICW waters and arriving at Charleston's megadock."
     source: "blog"
+  - date: "2026-12-20"
+    title: "What's Next"
+    url: "/planner/"
+    summary: "Updated the planner with our upcoming destinations and what's on deck for the boat."
+    source: "content"
