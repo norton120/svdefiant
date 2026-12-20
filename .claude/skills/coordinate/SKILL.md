@@ -1,6 +1,6 @@
 ---
 name: coordinate
-description: Continuously re-coordinates the S/V Defiant work map (issues × Target dates × milestones) against the rolling window of weather, boat state, and parts blockers. Pulls boat location/mode via `defiant state` (a local file, set by hand), marine weather from `defiant weather`, the current scheduled work via `defiant task list --in-window`, the slipped pile via `--overdue`, and the candidate bench via `defiant task list --schedulable --unscheduled --with-body`. Proposes and applies adjustments — bump dates, pull from bench, clear stale dates — then republishes the planner. Runs every time the picture needs an update; not a sprint ceremony. Use when the user asks to "replan", "coordinate", "rework the plan", "what should I do this week", or after weather/parts/state changes.
+description: Continuously re-coordinates the S/V Defiant work map (issues × Target dates × milestones) against the rolling window of weather, boat state, and parts blockers. Pulls boat location/mode via `defiant state` (a local file, set by hand), marine weather from `defiant weather`, the current scheduled work via `defiant task list --in-window`, the slipped pile via `--overdue`, and the candidate bench via `defiant task list --schedulable --unscheduled --with-body`. Proposes and applies adjustments — bump dates, pull from bench, clear stale dates — on the GitHub Project. Runs every time the picture needs an update; not a sprint ceremony. Use when the user asks to "replan", "coordinate", "rework the plan", "what should I do this week", or after weather/parts/state changes.
 ---
 
 # Coordinate
@@ -12,7 +12,7 @@ This is **not** a once-per-sprint ritual. Run it whenever the picture changes �
 ## Mental model
 
 - **Long horizon = milestones.** GitHub milestones (`Day Sails`, `Solomans`, `St. Michaels`, `NY`, `Annapolis`, `ICW Norfolk`, `Blue Water`) carry the multi-week goals. They are the only "where are we headed" container.
-- **Short horizon = Target date.** Each issue's per-issue Target date is the only thing that determines what shows on the planner page. There is no iteration container.
+- **Short horizon = Target date.** Each issue's per-issue Target date is the only thing that places it in the short-horizon schedule. There is no iteration container.
 - **The bench.** Issues with priority + system + estimate but no Target date are the candidate pool — pulled in as window slots open.
 - **The deep backlog.** Issues with Target dates far in the future (months / years out) are deliberate long-horizon scheduling, not stale data. The refit captures *everything* — some of it the user won't get to for years. Move these freely when there's a reason (pull forward into capacity, push back when something slips, milestone reshuffle), but don't churn dates that are working fine just to "tidy up."
 
@@ -121,15 +121,7 @@ Both commands print a verified JSON receipt:
 
 The CLI reads the field back from GitHub after the mutation and exits non-zero if `after` doesn't match. **You must capture each receipt and quote it in the final report.** Do not claim a move landed without a receipt — if there's no receipt, the move didn't happen. If `task day` exits non-zero, surface that to the user; do not continue as if it succeeded.
 
-### 6. Republish
-
-```
-defiant planner publish --push
-```
-
-This rebuilds `data/planner.json` from the now-updated Target dates and pushes; CI rebuilds the public planner page.
-
-### 7. Final report
+### 6. Final report
 
 One-paragraph summary: scheduled / unscheduled / pushed / dropped, plus any open questions or risks for next run.
 
@@ -146,4 +138,4 @@ Include a "Receipts" subsection listing the `task day` JSON receipt for every mo
 
 - `defiant weather` includes tides when underway and skips them otherwise — agent doesn't reason about that.
 - Marine wave data isn't available inland; the CLI sets a `marine_note` when it falls back. Treat as "wave unknown" not "calm".
-- The public planner page only renders items dated inside the rolling window — it is operational, not a backlog browser. To see slipped or unscheduled work, use `defiant task list --overdue` / `--unscheduled`. To see the deep backlog, use the GitHub Project directly.
+- The public What's Next page (`content/planner/_index.md`) is written by hand; this skill doesn't publish to it. To see slipped or unscheduled work, use `defiant task list --overdue` / `--unscheduled`. To see the deep backlog, use the GitHub Project directly.

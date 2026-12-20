@@ -64,8 +64,7 @@ GH_PROJECT_ID = "PVT_kwHOAGJGHM4BVufn"
 # Project field "Target date" — used as the per-issue scheduled day.
 GH_DAY_FIELD_ID = "PVTF_lAHOAGJGHM4BVufnzhRak3E"
 
-# Rolling planner window defaults — shared between `task list --in-window`
-# and `planner publish` so the agent's view and the public page agree.
+# Rolling window defaults for `task list --in-window`.
 WINDOW_DAYS_BACK = 2
 WINDOW_DAYS_FORWARD = 7
 
@@ -1424,277 +1423,10 @@ def cmd_cart_get_url(args):
     })
 
 
-# --- planner ---------------------------------------------------------------
-# Builds data/planner.json from the rolling window of dated project issues +
-# calendar events, in the shape the Hugo template at layouts/planner/list.html
-# consumes.
-
-PLANNER_DATA_FILE = REPO_ROOT / "data" / "planner.json"
-
-# Display order for sys: lanes. Anything labelled sys:other ends up in "other".
-PLANNER_LANE_ORDER = list(LABEL_SYSTEMS) + ["other"]
-
-
-def _label_dim(labels: list[str], prefix: str) -> str | None:
-    for l in labels:
-        if l.startswith(prefix):
-            return l[len(prefix):]
-    return None
-
-
-def _systems_for(labels: list[str]) -> list[str]:
-    out = [l[len("sys:"):] for l in labels if l.startswith("sys:")]
-    return out or ["other"]
-
-
-def _primary_system(systems: list[str]) -> str:
-    # First system in PLANNER_LANE_ORDER wins; falls back to first listed
-    # so unknown sys: labels still land somewhere deterministic.
-    for s in PLANNER_LANE_ORDER:
-        if s in systems:
-            return s
-    return systems[0] if systems else "other"
-
-
-def _priority_for(labels: list[str]) -> str | None:
-    for p in LABEL_PRIORITIES:
-        if p in labels:
-            return p
-    return None
-
-
-def _day_label(d: datetime, today: datetime) -> str:
-    delta = (d.date() - today.date()).days
-    if delta == 0:
-        return "Today"
-    if delta == 1:
-        return "Tomorrow"
-    return d.strftime("%a %b %-d")
-
-
-def _planner_issue(item: dict) -> dict:
-    labels = item["labels"]
-    status = item.get("project_status")
-    state = item.get("state")
-    return {
-        "number": item["number"],
-        "title": item["title"],
-        "url": item["url"],
-        "milestone": item.get("milestone"),
-        "priority": _priority_for(labels),
-        "systems": _systems_for(labels),
-        "energy": _label_dim(labels, "energy:"),
-        "weather": _label_dim(labels, "weather:"),
-        "time": _label_dim(labels, "time:"),
-        "locations": [l[len("loc:"):] for l in labels if l.startswith("loc:")],
-        "blocked_parts": "blocked:parts" in labels,
-        "project_status": status,
-        "state": state,
-        "done": state == "CLOSED" or status == "Done",
-        "day": item.get("day"),
-    }
-
-
-HAZARD_ICONS = {
-    "small_craft_advisory":     "☠️",
-    "special_marine_warning":   "⚠️",
-    "marine_weather_statement": "⚠️",
-    "gale_warning":             "🌬️",
-    "storm_warning":            "⛈️",
-    "hurricane_warning":        "🌀",
-    "tropical_storm_warning":   "🌀",
-}
+# Tooltip overrides for weather alerts (used by `defiant weather`).
 HAZARD_TOOLTIPS = {
     "small_craft_advisory": "⛵",
 }
-
-
-def _planner_weather_icons(day: dict) -> list[str]:
-    """Pick 1-3 icons summarising a day's weather for the planner header."""
-    icons: list[str] = []
-    for token in day.get("hazards") or []:
-        ic = HAZARD_ICONS.get(token, "⚠️")
-        if ic not in icons:
-            icons.append(ic)
-    if day.get("precip"):
-        icons.append("🌧️")
-    else:
-        tmin, tmax = day.get("temp_f") or [None, None]
-        if tmax is not None and tmax > 70 and (tmin is None or tmin >= 55):
-            icons.append("☀️")
-        else:
-            icons.append("⛅")
-    if (day.get("wind_kt_max") or 0) >= 18 and "🌧️" not in icons:
-        icons.append("💨")
-    return icons
-
-
-def _planner_weather_for_window(state: dict, dates: list[str]) -> dict[str, dict]:
-    """Best-effort: returns {YYYY-MM-DD: {icons, temp_label, wind_kt_max}}.
-    Silently returns {} if location unset or any fetch fails."""
-    loc = state.get("location") or {}
-    lat, lon = loc.get("lat"), loc.get("lon")
-    if lat is None or lon is None:
-        return {}
-    # NWS public forecast page for the point — renders active alerts up top + marine
-    forecast_url = f"https://forecast.weather.gov/MapClick.php?lat={lat}&lon={lon}"
-    today = today_local()
-    horizon = max((datetime.strptime(d, "%Y-%m-%d").date() - today).days
-                  for d in dates) + 1
-    if horizon <= 0:
-        return {}
-    horizon = min(horizon, 16)
-    try:
-        fc = fetch_forecast(lat, lon, horizon)
-        marine = fetch_marine(lat, lon, horizon)
-        alerts = fetch_alerts(lat, lon)
-    except SystemExit:
-        return {}
-    daily = fc["daily"]
-    waves = (marine or {}).get("daily", {}).get("wave_height_max") or [None] * len(daily["time"])
-    out: dict[str, dict] = {}
-    for i, date_ in enumerate(daily["time"]):
-        if date_ not in dates:
-            continue
-        wind = daily["wind_speed_10m_max"][i] or 0
-        gust = daily["wind_gusts_10m_max"][i] or 0
-        tmax = daily["temperature_2m_max"][i]
-        tmin = daily["temperature_2m_min"][i]
-        precip = (daily["precipitation_sum"][i] or 0) >= 0.01
-        wave_m = waves[i] if i < len(waves) else None
-        wave_ft = round(wave_m * 3.28084, 1) if wave_m is not None else None
-        day_alerts = alerts_for_day(alerts, date_)
-        for a in day_alerts:
-            a["url"] = forecast_url
-        wind_r = round(wind)
-        gust_r = round(gust)
-        # "12g18kt" if gust meaningfully > wind, else "12kt"
-        wind_label = (f"{wind_r}g{gust_r}kt"
-                      if gust_r >= wind_r + 3 else f"{wind_r}kt")
-        if wave_ft is not None and wave_ft >= 0.1:
-            wind_label = f"{wind_label} · {wave_ft}ft"
-        day = {
-            "wind_kt_max": round(wind, 1),
-            "gust_kt_max": round(gust, 1),
-            "wave_ft_max": wave_ft,
-            "temp_f": [round(tmin), round(tmax)],
-            "precip": precip,
-            "hazards": sorted({a["token"] for a in day_alerts}),
-            "alerts": day_alerts,
-        }
-        day["icons"] = _planner_weather_icons(day)
-        day["temp_label"] = f"{day['temp_f'][0]}–{day['temp_f'][1]}°"
-        day["wind_label"] = wind_label
-        out[date_] = day
-    return out
-
-
-def cmd_planner_publish(args, state):
-    today = now_local()
-    days_back = args.days_back
-    days_forward = args.days_forward
-    window_start = today.date() - timedelta(days=days_back)
-    window_end = today.date() + timedelta(days=days_forward)
-
-    list_args = argparse.Namespace(
-        labels=None, milestone=None, with_body=False, limit=300,
-        include_closed=True,
-    )
-    items = _list_project_items(list_args)
-
-    cal_by_date: dict[str, list[dict]] = {}
-    for ev in _load_calendar():
-        cal_by_date.setdefault(ev["date"], []).append(
-            {"label": ev["label"], "blocks": ev.get("blocks", True)}
-        )
-
-    # Public planner page is operational-only: items dated outside the window
-    # (and items with no Target date at all) are deliberately omitted. Slipped
-    # work and the bench live behind `defiant task list --overdue` /
-    # `--unscheduled` for the agent, not on the public page.
-    by_day: dict[str, list[dict]] = {}
-    rendered = 0
-    for it in items:
-        pi = _planner_issue(it)
-        d = pi["day"]
-        if not d:
-            continue
-        item_date = datetime.strptime(d, "%Y-%m-%d").date()
-        if item_date < window_start or item_date > window_end:
-            continue
-        by_day.setdefault(d, []).append(pi)
-        rendered += 1
-
-    window_dates = {
-        (window_start + timedelta(days=i)).strftime("%Y-%m-%d")
-        for i in range((window_end - window_start).days + 1)
-    }
-    all_dates = sorted(window_dates)
-
-    if args.no_weather:
-        # Preserve weather from the existing planner.json so a no-weather
-        # republish (e.g. the daily GitHub Actions label-rollover) doesn't
-        # strip forecasts that a HA-equipped run already attached.
-        weather_by_date = {}
-        if PLANNER_DATA_FILE.exists():
-            try:
-                prior = json.loads(PLANNER_DATA_FILE.read_text())
-                for d in prior.get("days", []):
-                    if d.get("weather") and d.get("date") in window_dates:
-                        weather_by_date[d["date"]] = d["weather"]
-            except (json.JSONDecodeError, OSError):
-                pass
-    else:
-        weather_by_date = _planner_weather_for_window(state, all_dates)
-
-    days = []
-    for date_str in all_dates:
-        d = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        day_issues = by_day.get(date_str, [])
-        lanes: dict[str, list[dict]] = {s: [] for s in PLANNER_LANE_ORDER}
-        for issue in day_issues:
-            primary = _primary_system(issue["systems"])
-            lanes.setdefault(primary, []).append(issue)
-        lanes_compact = [
-            {"system": s, "issues": lanes[s]}
-            for s in PLANNER_LANE_ORDER
-            if lanes.get(s)
-        ]
-        days.append({
-            "date": date_str,
-            "label": _day_label(d, today),
-            "events": cal_by_date.get(date_str, []),
-            "weather": weather_by_date.get(date_str),
-            "lanes": lanes_compact,
-            "task_count": len(day_issues),
-        })
-
-    payload = {
-        "generated_at": now_iso(),
-        "lane_order": PLANNER_LANE_ORDER,
-        "days": days,
-    }
-
-    PLANNER_DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_bytes(PLANNER_DATA_FILE, (json.dumps(payload, indent=2) + "\n").encode())
-    print(f"wrote {PLANNER_DATA_FILE} "
-          f"({rendered} of {len(items)} project items in window {window_start}→{window_end})")
-
-    if args.commit or args.push:
-        rel = PLANNER_DATA_FILE.relative_to(REPO_ROOT)
-        cwd = str(REPO_ROOT)
-        st = subprocess.run(["git", "status", "--porcelain", str(rel)],
-                            capture_output=True, text=True, cwd=cwd)
-        if not st.stdout.strip():
-            print("planner: no changes to commit")
-            return
-        subprocess.run(["git", "add", str(rel)], check=True, cwd=cwd)
-        msg = "planner: refresh data/planner.json"
-        subprocess.run(["git", "commit", "-m", msg], check=True, cwd=cwd)
-        print(f"committed: {msg}")
-        if args.push:
-            subprocess.run(["git", "push"], check=True, cwd=cwd)
-            print("pushed")
 
 
 # --- weather ---------------------------------------------------------------
@@ -2679,7 +2411,7 @@ def build_parser() -> argparse.ArgumentParser:
     cv_add.add_argument("date", help="YYYY-MM-DD")
     cv_add.add_argument("label")
     cv_add.add_argument("--soft", action="store_true",
-                        help="appears on the planner but doesn't block scheduling "
+                        help="informational only; doesn't block scheduling "
                              "(default: blocks)")
     cv_add.set_defaults(func=cmd_calendar_add)
 
@@ -2736,26 +2468,6 @@ def build_parser() -> argparse.ArgumentParser:
     crv_url = crv.add_parser("url", help="emit the cart review-page link + item summary")
     crv_url.add_argument("--cart", default=None)
     crv_url.set_defaults(func=cmd_cart_get_url)
-
-    # --- planner ---
-    planner = nouns.add_parser("planner",
-                               help="build data/planner.json from the rolling window")
-    pv = planner.add_subparsers(dest="verb")
-
-    pv_pub = pv.add_parser("publish", help="render data/planner.json (optionally commit/push)")
-    pv_pub.add_argument("--days-back", dest="days_back", type=int,
-                        default=WINDOW_DAYS_BACK,
-                        help=f"days of history to render (default {WINDOW_DAYS_BACK})")
-    pv_pub.add_argument("--days-forward", dest="days_forward", type=int,
-                        default=WINDOW_DAYS_FORWARD,
-                        help=f"forecast horizon to render (default {WINDOW_DAYS_FORWARD})")
-    pv_pub.add_argument("--commit", action="store_true",
-                        help="git add + commit data/planner.json after writing")
-    pv_pub.add_argument("--push", action="store_true",
-                        help="implies --commit; also git push")
-    pv_pub.add_argument("--no-weather", action="store_true",
-                        help="skip weather fetch (offline / no location set)")
-    pv_pub.set_defaults(func=cmd_planner_publish, needs_state=True)
 
     # --- weather ---
     weather = nouns.add_parser("weather", help="marine weather + tides (auto when underway)")

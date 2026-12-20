@@ -1,0 +1,22 @@
+{{- /*
+  Route map figure. Generate the SVG with scripts/mapfigure.py (current point +
+  destinations, sized to fit), drop it next to the page, then:
+
+    {{< map src="map.svg" caption="Annapolis → St. Michaels → Solomons" >}}
+*/ -}}
+{{- $src := .Get "src" | default "map.svg" -}}
+{{- $img := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
+<figure class="not-prose route-map my-6">
+  {{- with $img }}
+  <img src="{{ .RelPermalink }}" width="800" height="450" loading="lazy" decoding="async"
+       alt="{{ $.Get "alt" | default "Map of our current position and upcoming destinations" }}"
+       style="width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid #cbd5e1;" />
+  {{- else }}
+  <p style="padding: 1rem; text-align: center; color: #64748b; border: 1px dashed #cbd5e1; border-radius: 0.5rem;">
+    Map not generated yet ({{ $src }}).
+  </p>
+  {{- end }}
+  {{- with .Get "caption" }}
+  <figcaption class="mt-1 text-center text-sm text-slate-700 dark:text-slate-200">{{ . | emojify }}</figcaption>
+  {{- end }}
+</figure>

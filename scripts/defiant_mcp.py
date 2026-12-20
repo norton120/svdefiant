@@ -390,7 +390,7 @@ TOOLS: list[Tool] = [
                 "date": {"type": "string", "description": "YYYY-MM-DD"},
                 "label": {"type": "string", "description": "short event description"},
                 "soft": {"type": "boolean", "default": False,
-                         "description": "true → event shows on planner but does not block scheduling"},
+                         "description": "true → informational only; does not block scheduling"},
             },
             "required": ["date", "label"],
             "additionalProperties": False,
@@ -502,20 +502,6 @@ TOOLS: list[Tool] = [
         inputSchema={
             "type": "object",
             "properties": {"cart": {"type": "string", "default": "stubb"}},
-            "additionalProperties": False,
-        },
-    ),
-    Tool(
-        name="planner_publish",
-        description="Render data/planner.json from the rolling window + calendar, commit, and push (drives the public planner page on svdefiant.com — CI rebuilds the site on push to main). Includes per-day weather. No-op if data/planner.json is unchanged. Default window is yesterday + next 7 days.",
-        inputSchema={
-            "type": "object",
-            "properties": {
-                "days_back": {"type": "integer", "default": 1,
-                              "description": "days of history to render (default 1)"},
-                "days_forward": {"type": "integer", "default": 7,
-                                 "description": "forecast horizon to render (default 7)"},
-            },
             "additionalProperties": False,
         },
     ),
@@ -845,12 +831,6 @@ def _build_argv(name: str, args: dict) -> tuple[list[str], list[Path]]:
         if v := args.get("cart"):
             argv += ["--cart", v]
         return argv, tmp
-
-    if name == "planner_publish":
-        return ["planner", "publish",
-                "--days-back", str(args.get("days_back", 1)),
-                "--days-forward", str(args.get("days_forward", 7)),
-                "--push"], tmp
 
     if name == "wiki_search":
         return ["wiki", "search", args["query"],
