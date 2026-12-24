@@ -1,7 +1,13 @@
 """Jimmy Shower V2 - tank unit, parametric build123d model.
 
     python model/tank_unit.py 18      # shower variant (18" spool)
-    python model/tank_unit.py 12      # sink variant   (12" spool)
+    python model/tank_unit.py 12      # sink variant   (12" spool), HORIZONTAL
+
+Parameters: spool length, and orientation (build(..., orient=)). The 18" shower stands
+VERTICAL; the 12" sink lies HORIZONTAL along the wall (rev C, 2026-12-24) with an offset
+element, three offset horizontal couplings, the solenoid on two street elbows and the
+enclosure lid-down in front of the element stack. The vertical code path is unchanged
+by the horizontal option; the horizontal frame is described at the H_* parameters.
 
 The one design parameter is SPOOL_LEN_IN. Both variants have the identical
 enclosure (rev B, 2026-12-24): triggers wire to the control box, so the tank
@@ -33,7 +39,7 @@ so the coil top is the one thing that rises above the cap besides the cutoff.
 import math
 import sys
 from build123d import (fillet, Align, Axis, Box, Color, Compound, Cylinder, Plane, Pos,
-                       Rot, Spline, Circle, Torus, sweep, Location, CenterArc, Line, Wire)
+                       Rot, Spline, Circle, Torus, sweep, Location, CenterArc, Line, Wire, Sphere)
 
 IN = 25.4
 C, MIN, MAX = Align.CENTER, Align.MIN, Align.MAX
@@ -162,6 +168,49 @@ PLATE_T = 0.25            # ASSUMED HDPE backing plate thickness
 # ----------------------------------------------------------- insulation ----
 FOAM_T = 0.50             # spec: ~1/2" closed-cell envelope
 
+# ------------------------------------------- sink: HORIZONTAL layout ----
+# (rev C, 2026-12-24) The 12" sink unit lies on its side along the wall (spec: wiki
+# Jimmy-Shower-V2, "Sink: 3 x 12 spool, mounted HORIZONTALLY"). World frame for it:
+#   X along the wall, x = 0 at the element-end cap's outer face, far cap toward +X;
+#   Z up, tube axis at z = 0; +Y front (room), wall plane y = WALL_Y.
+# The shell / element / cutoff are built in the tank frame (axis = Z) and turned with
+# H_ROT = Rot(0, 90, 0): tank z -> world x, tank x -> world -z. So world UP is the tank
+# polar angle 180 and DOWN is 0; front stays +Y (90).
+H_ELEM_OFFSET = 0.55      # element / 1.5" ferrule centre BELOW the tube axis. Geometric max 0.685
+                          # ((2.870 - 1.500) / 2). Set by the outside fillet: 0.55 + 0.75 + 3/32 = 1.394,
+                          # 0.056 inside the 3" clamp lip (r 1.45 at the cap face); inside flush bead edge
+                          # 1.335, 0.100 inside the 3" gasket ID (1.435).
+H_FILLET15 = 0.094        # 3/32 outside fillet MAX on the offset ferrule (the shower cap allows 3/32-1/8)
+H_LEGS_STACKED = True     # element clocked with its loop plane VERTICAL: lower leg near the cold bottom layer
+FC_OD = 1.12              # 1/2" NPT 316 class-3000 forged FULL coupling, ASME B16.11 (Pipe Fittings Direct
+FC_LEN = 1.88             # K3FC0.5SS: length 1.88, OD 1.12). Blank for the three OFFSET couplings: their axes are
+                          # horizontal, off the tube centre, so the saddle is deep on one side (> 0.875 half coupling).
+H_PORT_FACE = 2.375       # inlet / outlet coupling face, from the tube axis (= the radial couplings' 1.5 + 0.875)
+H_SENSOR_FACE = 2.85      # sensor coupling face: the fixed 2" thermowell then stops in front of the element
+H_OUT_E = 0.75            # hot outlet axis ABOVE the tube axis: coupling top edge 1.31, fillet top 1.43 (< OD 1.50)
+H_IN_E = -0.75            # cold inlet axis below the tube axis (mirror of the outlet)
+H_SN_E = -H_ELEM_OFFSET   # sensor axis at element height
+H_IN_POS = 1.69           # cold inlet centre from the ELEMENT-END spool ferrule face (= INLET_H above the cap's inner face)
+H_SN_POS = 5.50           # sensor centre from the element-end spool face (0.5 short of mid-length: keeps 0.6" for the
+                          # hot fitting on the solenoid outlet, which points back toward it)
+H_OUT_FROM_FAR = 1.25     # hot outlet centre from the FAR spool face (same 3" clamp clearance as the shower)
+H_PORT_ANG = 90.0         # all three couplings point +Y (front); their axes are horizontal
+SE_A, SE_B = 1.12, 1.62   # 1/2" 316 class-150 90-deg street elbow, centre to female end / centre to male end
+                          # (Pipe Fittings Direct K90ESS.5SS, MSS SP-114)
+SE_OD = 1.06              # ASSUMED street elbow hub OD (= the 150# cast full coupling OD 1.06)
+H_CO_R = 0.75             # cutoff centre ABOVE the axis on the far cap face. Geometric max 0.98 (bracket long axis
+                          # horizontal, rounded corners 0.03 inside the clamp lip); held at 0.75 so the disc
+                          # (top 1.06) stays below the trapped-air line (outlet bore top, 0.75 + 0.31 = 1.06).
+H_CLAMP3_EAR = 60.0       # tank polar angle of the 3" clamp ears = 30 deg below horizontal, front (wing nuts face
+                          # the room and stay inside the clamp-ring height)
+H_CLAMP15_EAR = 180.0     # 1.5" clamp ear straight UP (inside the envelope: top 1.90)
+H_WALL_CLAMP_POS = (3.60, 8.10)   # wall clamp centres from the element-end spool face (between the ports)
+H_ENC_YB = 1.80           # enclosure back (-Y side wall) plane; 0.50 off the 1.5" element clamp ring
+H_ENC_ZT = 1.30           # enclosure floor (its mounting face, turned UP) - lid faces DOWN
+H_ENC_X1 = -0.45          # enclosure +X end: in front of the element stack; the top-wall gland hexes end 0.13 short of the 3" clamp
+H_HANGER_X = (-2.40, -5.60)   # HDPE hanger arm centres (over the element housing / plug)
+H_HANGER_ARM = (0.75, 0.75)   # ASSUMED arm width (x) x height (z)
+
 
 def inch(v):
     return v * IN
@@ -195,7 +244,7 @@ def tag(shape, label, color):
     return shape
 
 
-def tc3_clamp(z_joint, label, cap_above):
+def tc3_clamp(z_joint, label, cap_above, ear_ang=CLAMP_EAR_ANG):
     """3" single-hinge clamp, centred on a joint plane. The cap-side lip reaches r=CAP_FACE_R."""
     h = CLAMP3_W
     z0 = z_joint - h / 2
@@ -206,8 +255,8 @@ def tc3_clamp(z_joint, label, cap_above):
     r_up, r_lo = (CAP_FACE_R, SPOOL_OD / 2 + 0.05) if cap_above else (SPOOL_OD / 2 + 0.05, CAP_FACE_R)
     body += ring(r_fl, r_up, h / 2 - fl_out, zu)
     body += ring(r_fl, r_lo, h / 2 - fl_out, zl)
-    ex, ey = polar((CLAMP3_OD / 2 + CLAMP3_EAR_R) / 2 - 0.05, CLAMP_EAR_ANG)
-    ear = Pos(inch(ex), inch(ey), inch(z_joint)) * Rot(0, 0, CLAMP_EAR_ANG) * Box(
+    ex, ey = polar((CLAMP3_OD / 2 + CLAMP3_EAR_R) / 2 - 0.05, ear_ang)
+    ear = Pos(inch(ex), inch(ey), inch(z_joint)) * Rot(0, 0, ear_ang) * Box(
         inch(CLAMP3_EAR_R - CLAMP3_OD / 2 + 0.2), inch(0.6), inch(0.5))
     return tag(body + ear, label, "silver")
 
@@ -222,9 +271,16 @@ def half_coupling_side(z_c, ang, label):
     return tag(c, label, "lightgray")
 
 
-def build(spool_len_in=18.0, insulation=True):
+def build(spool_len_in=18.0, insulation=True, orient=None):
     L = float(spool_len_in)
-    variant = "shower" if L >= 15 else "sink"   # the spool length is the only difference
+    variant = "shower" if L >= 15 else "sink"
+    # orientation: the shower stands VERTICAL; the sink lies HORIZONTAL (rev C). Override with orient=.
+    orient = orient or ("vertical" if variant == "shower" else "horizontal")
+    horiz = orient == "horizontal"
+    eoff = H_ELEM_OFFSET if horiz else 0.0           # tank +X = world DOWN when horizontal
+    ear3 = H_CLAMP3_EAR if horiz else CLAMP_EAR_ANG
+    ear15 = H_CLAMP15_EAR if horiz else CLAMP_EAR_ANG
+    co_r, co_ang = (H_CO_R, 180.0) if horiz else (CO_R, CO_ANG)
     # ---- key heights (inches) ----
     z_bci = CAP_T                         # inside face of bottom cap (bom datum)
     z_jb = CAP_T + GASKET_T / 2           # bottom joint plane
@@ -241,60 +297,66 @@ def build(spool_len_in=18.0, insulation=True):
     spool = ring(SPOOL_OD / 2, SPOOL_ID / 2, L, z_sp0)
     spool += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z_sp0)
     spool += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z_sp1 - TC_FLANGE_T)
-    for z, ang in ((z_in, INLET_ANG), (z_sn, SENSOR_ANG), (z_out, OUTLET_ANG)):   # wall holes
+    for z, ang in (() if horiz else ((z_in, INLET_ANG), (z_sn, SENSOR_ANG), (z_out, OUTLET_ANG))):   # wall holes
         x, y = polar(SPOOL_OD / 2, ang)
         spool -= Pos(inch(x), inch(y), inch(z)) * radial(Cylinder(inch(WALL_HOLE_D / 2), inch(0.6)), ang)
     spool = tag(spool, f"spool_3in_x{L:g}in_SP-R300-0{int(L):02d}", "lightsteelblue")
 
     cap_b = cyl(CAP_FACE_R, CAP_T, 0) + ring(TC3_FLANGE_OD / 2, CAP_FACE_R - 0.01, TC_FLANGE_T, CAP_T - TC_FLANGE_T)
-    cap_b -= cyl(FER15_OD / 2, 1, -0.5)
+    cap_b -= cyl(FER15_OD / 2, 1, -0.5, x=eoff)
     cap_b = tag(cap_b, "end_cap_bottom_16AMP-R300", "steelblue")
     cap_t = cyl(CAP_FACE_R, CAP_T, z_tci) + ring(TC3_FLANGE_OD / 2, CAP_FACE_R - 0.01, TC_FLANGE_T, z_tci)
     for sx in (-1, 1):   # cutoff bracket: 2 x #6-32 blind tapped (modelled at the #36 tap drill)
-        hx, hy = polar(CO_R, CO_ANG)
-        hx += sx * CO_HOLE_CC / 2 * math.cos(math.radians(CO_ANG - 90))
-        hy += sx * CO_HOLE_CC / 2 * math.sin(math.radians(CO_ANG - 90))
+        hx, hy = polar(co_r, co_ang)
+        hx += sx * CO_HOLE_CC / 2 * math.cos(math.radians(co_ang - 90))
+        hy += sx * CO_HOLE_CC / 2 * math.sin(math.radians(co_ang - 90))
         cap_t -= cyl(TAP6_D / 2, TAP6_DEPTH, z_tci + CAP_T - TAP6_DEPTH, x=hx, y=hy)
     cap_t = tag(cap_t, "end_cap_top_16AMP-R300", "steelblue")
     gasket_b = tag(ring(TC3_FLANGE_OD / 2, SPOOL_ID / 2, GASKET_T, CAP_T), "gasket_3in_bottom_40RXPX-300-FDA", "white")
     gasket_t = tag(ring(TC3_FLANGE_OD / 2, SPOOL_ID / 2, GASKET_T, z_sp1), "gasket_3in_top_40RXPX-300-FDA", "white")
-    clamp_b = tc3_clamp(z_jb, "clamp_3in_bottom_13MHM-R300", cap_above=False)
-    clamp_t = tc3_clamp(z_jt, "clamp_3in_top_13MHM-R300", cap_above=True)
+    clamp_b = tc3_clamp(z_jb, "clamp_3in_bottom_13MHM-R300", cap_above=False, ear_ang=ear3)
+    clamp_t = tc3_clamp(z_jt, "clamp_3in_top_13MHM-R300", cap_above=True, ear_ang=ear3)
     shell = [spool, cap_b, cap_t, gasket_b, gasket_t, clamp_b, clamp_t]
 
     # ================================ ports ================================
     z_f0 = z_bci - FER15_LEN              # ferrule flange face (bottom)
-    fer = ring(FER15_OD / 2, FER15_ID / 2, FER15_LEN, z_f0)
-    fer += ring(FER15_FLANGE_OD / 2, FER15_OD / 2 - 0.01, TC_FLANGE_T, z_f0)
+    fer = ring(FER15_OD / 2, FER15_ID / 2, FER15_LEN, z_f0, x=eoff)
+    fer += ring(FER15_FLANGE_OD / 2, FER15_OD / 2 - 0.01, TC_FLANGE_T, z_f0, x=eoff)
     fer = tag(fer, "ferrule_1.5in_bottom_cap_14AMP-R150", "lightgray")
-    inlet = half_coupling_side(z_in, INLET_ANG, "coupling_cold_inlet_34-P")
-    sensor = half_coupling_side(z_sn, SENSOR_ANG, "coupling_sensor_34-P")
-    outlet = half_coupling_side(z_out, OUTLET_ANG, "coupling_hot_outlet_34-P")
-    ports = [fer, inlet, sensor, outlet]
+    if horiz:
+        ports = [fer]          # offset couplings are added in the world frame (_build_horizontal)
+    else:
+        inlet = half_coupling_side(z_in, INLET_ANG, "coupling_cold_inlet_34-P")
+        sensor = half_coupling_side(z_sn, SENSOR_ANG, "coupling_sensor_34-P")
+        outlet = half_coupling_side(z_out, OUTLET_ANG, "coupling_hot_outlet_34-P")
+        ports = [fer, inlet, sensor, outlet]
 
     # ============================== internals ==============================
     z_eg0 = z_f0 - GASKET_T               # element flange mating face
     z_ef0 = z_eg0 - ELEM_FLANGE_T
-    gasket15 = tag(ring(FER15_FLANGE_OD / 2, FER15_ID / 2, GASKET_T, z_eg0), "gasket_1.5in_element_40RXPX-150-FDA", "white")
-    eflange = cyl(FER15_FLANGE_OD / 2, ELEM_FLANGE_T, z_ef0)
-    ehouse = cyl(ELEM_HOUSING_D / 2, ELEM_HOUSING_L, z_ef0 - ELEM_HOUSING_L)
+    gasket15 = tag(ring(FER15_FLANGE_OD / 2, FER15_ID / 2, GASKET_T, z_eg0, x=eoff), "gasket_1.5in_element_40RXPX-150-FDA", "white")
+    eflange = cyl(FER15_FLANGE_OD / 2, ELEM_FLANGE_T, z_ef0, x=eoff)
+    ehouse = cyl(ELEM_HOUSING_D / 2, ELEM_HOUSING_L, z_ef0 - ELEM_HOUSING_L, x=eoff)
     z_tip = z_eg0 + ELEM_LEN
     rb = ELEM_LEG_CC / 2
     leg_top = z_tip - rb - ELEM_SHEATH_D / 2
-    legs = cyl(ELEM_SHEATH_D / 2, leg_top - z_eg0, z_eg0, x=rb) + cyl(ELEM_SHEATH_D / 2, leg_top - z_eg0, z_eg0, x=-rb)
-    bend = Pos(0, 0, inch(leg_top)) * Rot(90, 0, 0) * Torus(inch(rb), inch(ELEM_SHEATH_D / 2))
-    bend -= Pos(0, 0, inch(leg_top)) * Box(inch(4), inch(4), inch(4), align=(C, C, MAX))
+    legs = cyl(ELEM_SHEATH_D / 2, leg_top - z_eg0, z_eg0, x=rb + eoff) + cyl(ELEM_SHEATH_D / 2, leg_top - z_eg0, z_eg0, x=-rb + eoff)
+    bend = Pos(inch(eoff), 0, inch(leg_top)) * Rot(90, 0, 0) * Torus(inch(rb), inch(ELEM_SHEATH_D / 2))
+    bend -= Pos(inch(eoff), 0, inch(leg_top)) * Box(inch(4), inch(4), inch(4), align=(C, C, MAX))
     element = tag(eflange + ehouse + legs + bend, "element_1650W_ELEMENT1650_TC", "darkgoldenrod")
     # 1.5" clamp on the element flange
     zc15 = z_eg0 + GASKET_T / 2
-    c15 = ring(CLAMP15_OD / 2, FER15_FLANGE_OD / 2, CLAMP15_W, zc15 - CLAMP15_W / 2)
+    c15 = ring(CLAMP15_OD / 2, FER15_FLANGE_OD / 2, CLAMP15_W, zc15 - CLAMP15_W / 2, x=eoff)
     lip_t = CLAMP15_W / 2 - GASKET_T / 2 - TC_FLANGE_T
-    c15 += ring(FER15_FLANGE_OD / 2, FER15_OD / 2 + 0.05, lip_t, z_f0 + TC_FLANGE_T)
-    c15 += ring(FER15_FLANGE_OD / 2, ELEM_HOUSING_D / 2 + 0.05, lip_t, z_ef0 - lip_t)
-    ex, ey = polar((CLAMP15_OD / 2 + CLAMP15_EAR_R) / 2, CLAMP_EAR_ANG)
-    c15 += Pos(inch(ex), inch(ey), inch(zc15)) * Rot(0, 0, CLAMP_EAR_ANG) * Box(
+    c15 += ring(FER15_FLANGE_OD / 2, FER15_OD / 2 + 0.05, lip_t, z_f0 + TC_FLANGE_T, x=eoff)
+    c15 += ring(FER15_FLANGE_OD / 2, ELEM_HOUSING_D / 2 + 0.05, lip_t, z_ef0 - lip_t, x=eoff)
+    ex, ey = polar((CLAMP15_OD / 2 + CLAMP15_EAR_R) / 2, ear15)
+    ex += eoff
+    c15 += Pos(inch(ex), inch(ey), inch(zc15)) * Rot(0, 0, ear15) * Box(
         inch(CLAMP15_EAR_R - CLAMP15_OD / 2 + 0.2), inch(0.5), inch(0.4))
     clamp15 = tag(c15, "clamp_1.5in_element_VARMHUS_316", "silver")
+    if horiz:   # thermowell, cutoff, valve, electronics, mount, foam: world frame
+        return _build_horizontal(L, variant, insulation, locals())
     # thermowell in the sensor coupling
     r_out = SPOOL_OD / 2 + HC_LEN
     r_th0 = r_out - NPT12_ENGAGE
@@ -512,6 +574,316 @@ def build(spool_len_in=18.0, insulation=True):
     return unit, layers, info
 
 
+# ===================================================================================
+# Sink, HORIZONTAL (rev C, 2026-12-24). Shell / element / cutoff come in built in the
+# tank frame (axis Z); everything gravity-dependent is built here in the world frame.
+# ===================================================================================
+H_ROT = Rot(0, 90, 0)          # tank z -> world x, tank x -> world -z (world UP = tank polar 180)
+Y_AX = Rot(-90, 0, 0)          # local +Z -> world +Y
+X_AX = Rot(0, 90, 0)           # local +Z -> world +X
+
+
+def _w(s):
+    """tank frame -> world frame, keeping label and colour."""
+    r = H_ROT * s
+    r.label, r.color = s.label, s.color
+    return r
+
+
+def _wbox(x0, x1, y0, y1, z0, z1):
+    return Pos(inch((x0 + x1) / 2), inch((y0 + y1) / 2), inch((z0 + z1) / 2)) * Box(
+        inch(x1 - x0), inch(y1 - y0), inch(z1 - z0))
+
+
+def _tube_cut(x0, x1, r):
+    return Pos(inch((x0 + x1) / 2), 0, 0) * X_AX * Cylinder(inch(r), inch(x1 - x0))
+
+
+def offset_coupling(x_c, e, face, label, x_span):
+    """1/2" NPT coupling with a HORIZONTAL axis (+Y, perpendicular to the wall) at height e off the
+    tube axis, saddle-cut to the 3" OD. Cut from a 1.88" class-3000 full coupling (FC_OD)."""
+    c = Pos(inch(x_c), 0, inch(e)) * Y_AX * Cylinder(inch(FC_OD / 2), inch(face), align=(C, C, MIN))
+    c -= Pos(inch(x_c), 0, inch(e)) * Y_AX * Cylinder(inch(NPT12_OD / 2), inch(10), align=(C, C, C))
+    c -= _tube_cut(x_span[0], x_span[1], SPOOL_OD / 2)
+    return tag(c, label, "lightgray")
+
+
+def coupling_generatrix(e, face, od=FC_OD):
+    """(shortest, longest) wall-side length of an offset coupling = (face - y_surface) at its two
+    vertical extremes; the longest must fit the FC_LEN blank."""
+    R = SPOOL_OD / 2
+    ys = [math.sqrt(max(R * R - z * z, 0.0)) for z in (e - od / 2, e + od / 2)]
+    return face - max(ys), face - min(ys)
+
+
+def street_elbow(centre, male_dir, female_dir, label):
+    """90-deg street elbow: sphere body, female hub (bored) toward female_dir, male thread toward male_dir."""
+    cx, cy, cz = centre
+    rot = {(0, 1, 0): Y_AX, (0, -1, 0): Rot(90, 0, 0), (1, 0, 0): X_AX, (-1, 0, 0): Rot(0, -90, 0),
+           (0, 0, 1): Rot(0, 0, 0), (0, 0, -1): Rot(180, 0, 0)}
+    P = Pos(inch(cx), inch(cy), inch(cz))
+    body = P * Sphere(inch(SE_OD / 2))
+    body += P * rot[female_dir] * Cylinder(inch(SE_OD / 2), inch(SE_A), align=(C, C, MIN))
+    body -= P * rot[female_dir] * Pos(0, 0, inch(SE_A - NPT12_ENGAGE - 0.05)) * Cylinder(
+        inch(NPT12_OD / 2), inch(NPT12_ENGAGE + 0.1), align=(C, C, MIN))
+    body += P * rot[male_dir] * Cylinder(inch(NPT12_OD / 2 - 0.002), inch(SE_B), align=(C, C, MIN))
+    body -= P * rot[male_dir] * Pos(0, 0, inch(SE_OD / 2)) * Cylinder(inch(0.31), inch(SE_B), align=(C, C, MIN))
+    return tag(body, label, "lightgray")
+
+
+def _build_horizontal(L, variant, insulation, v):
+    z_sp0, z_sp1, z_top, z_jb, z_jt = v["z_sp0"], v["z_sp1"], v["z_top"], v["z_jb"], v["z_jt"]
+    eoff, co_r, co_ang = v["eoff"], v["co_r"], v["co_ang"]
+    r_t = SPOOL_OD / 2
+    x_in, x_sn, x_out = z_sp0 + H_IN_POS, z_sp0 + H_SN_POS, z_sp1 - H_OUT_FROM_FAR
+    e_el = -eoff                                       # element axis height (world z)
+
+    # ---------------- shell (tank frame -> world), cap labels say which end
+    shell = [_w(s) for s in v["shell"]]
+    names = {"end_cap_bottom": "end_cap_element_end", "end_cap_top": "end_cap_far_end",
+             "gasket_3in_bottom": "gasket_3in_element_end", "gasket_3in_top": "gasket_3in_far_end",
+             "clamp_3in_bottom": "clamp_3in_element_end", "clamp_3in_top": "clamp_3in_far_end"}
+    for s in shell:
+        for a, b in names.items():
+            if s.label.startswith(a):
+                s.label = b + s.label[len(a):]
+    spool = shell[0]
+    for x_c, e in ((x_in, H_IN_E), (x_sn, H_SN_E), (x_out, H_OUT_E)):   # wall holes, front wall only
+        spool = tag(spool - Pos(inch(x_c), 0, inch(e)) * Y_AX * Cylinder(inch(WALL_HOLE_D / 2), inch(2.2), align=(C, C, MIN)),
+                    spool.label, "lightsteelblue")
+    shell[0] = spool
+
+    # ---------------- ports
+    fer = _w(v["fer"])
+    fer.label = "ferrule_1.5in_element_end_cap_OFFSET_14AMP-R150"
+    span = (z_sp0, z_sp1)
+    inlet = offset_coupling(x_in, H_IN_E, H_PORT_FACE, "coupling_cold_inlet_K3FC0.5SS", span)
+    sensor = offset_coupling(x_sn, H_SN_E, H_SENSOR_FACE, "coupling_sensor_K3FC0.5SS", span)
+    outlet = offset_coupling(x_out, H_OUT_E, H_PORT_FACE, "coupling_hot_outlet_K3FC0.5SS", span)
+    ports = [fer, inlet, sensor, outlet]
+
+    # ---------------- internals
+    element = v["element"]
+    if not H_LEGS_STACKED:   # loop plane horizontal instead
+        element = tag(Pos(inch(eoff), 0, 0) * Rot(0, 0, 90) * Pos(inch(-eoff), 0, 0) * element, element.label, "darkgoldenrod")
+    element, gasket15, clamp15 = _w(element), _w(v["gasket15"]), _w(v["clamp15"])
+    r_th0 = H_SENSOR_FACE - NPT12_ENGAGE
+    tw = Pos(0, 0, inch(r_th0)) * Cylinder(inch(NPT12_OD / 2 - 0.002), inch(TW_THREAD_L), align=(C, C, MIN))
+    tw += Pos(0, 0, inch(r_th0 + TW_THREAD_L)) * Cylinder(inch(TW_HEX_AF / 2), inch(TW_HEX_T), align=(C, C, MIN))
+    tw += Pos(0, 0, inch(r_th0 + TW_THREAD_L + TW_HEX_T)) * Cylinder(inch(TW_HEAD_D / 2), inch(TW_HEAD_L), align=(C, C, MIN))
+    tw += Pos(0, 0, inch(r_th0 - TW_PEN)) * Cylinder(inch(TW_TUBE_OD / 2), inch(TW_PEN + 0.01), align=(C, C, MIN))
+    tw -= Pos(0, 0, inch(r_th0 - TW_PEN + 0.02)) * Cylinder(inch(TW_TUBE_ID / 2), inch(5), align=(C, C, MIN))
+    SN = Pos(inch(x_sn), 0, inch(H_SN_E)) * Y_AX
+    thermowell = tag(SN * tw, "thermowell_PETF1202", "silver")
+    ntc = tag(SN * Pos(0, 0, inch(r_th0 - TW_PEN + 0.03)) * Cylinder(NTC_D_MM / 2, NTC_L_MM, align=(C, C, MIN)),
+              "ntc_probe_NTC10K-C", "black")
+    internals = [element, gasket15, clamp15, thermowell, ntc]
+
+    # ---------------- safety: cutoff on the FAR cap face, upper part, bracket long axis horizontal
+    br = Box(inch(CO_BRACKET_L), inch(CO_BRACKET_W), inch(CO_BRACKET_T), align=(C, C, MIN))
+    br = fillet(br.edges().filter_by(Axis.Z), inch(CO_END_R))
+    for sx in (-1, 1):
+        br -= Pos(inch(sx * CO_HOLE_CC / 2), 0, 0) * Cylinder(inch(0.075), inch(1))
+    body = Pos(0, 0, inch(CO_BRACKET_T)) * Cylinder(inch(CO_DISC_D / 2), inch(CO_BODY_H), align=(C, C, MIN))
+    body += Pos(0, 0, inch(CO_BRACKET_T + CO_BODY_H)) * Cylinder(inch(CO_BTN_D / 2), inch(CO_BTN_H), align=(C, C, MIN))
+    for sx in (-1, 1):
+        body += Pos(inch(sx * (CO_DISC_D / 2 + CO_TERM_L / 2 - 0.05)), 0, inch(CO_BRACKET_T + CO_BODY_H - 0.12)) * Box(
+            inch(CO_TERM_L), inch(0.25), inch(0.03), align=(C, C, MIN))
+    cx, cy = polar(co_r, co_ang)
+    cutoff = _w(tag(Pos(inch(cx), inch(cy), inch(z_top)) * Rot(0, 0, co_ang - 90) * (br + body),
+                    "cutoff_160F_Senasys_432-301A15-617", "orangered"))
+    safety = [cutoff]
+
+    # ---------------- valve: coupling -> street elbow (down) -> street elbow (-X) -> close nipple -> solenoid
+    y1 = H_PORT_FACE - NPT12_ENGAGE + SE_B              # both elbow centres (in front of the outlet)
+    z2 = H_OUT_E - (SE_A - NPT12_ENGAGE) - SE_B          # lower elbow centre = solenoid port centreline
+    se1 = street_elbow((x_out, y1, H_OUT_E), (0, -1, 0), (0, 0, -1), "street_elbow_1_K90ESS.5SS")
+    se2 = street_elbow((x_out, y1, z2), (0, 0, 1), (-1, 0, 0), "street_elbow_2_K90ESS.5SS")
+    xn0 = x_out - SE_A + NPT12_ENGAGE                    # nipple end inside elbow 2
+    nip = Pos(inch(xn0), inch(y1), inch(z2)) * Rot(0, -90, 0) * Cylinder(inch(NPT12_OD / 2 - 0.002), inch(NIP_LEN), align=(C, C, MIN))
+    nip -= Pos(inch(xn0 + 0.1), inch(y1), inch(z2)) * Rot(0, -90, 0) * Cylinder(inch(0.31), inch(NIP_LEN + 0.2), align=(C, C, MIN))
+    nipple = tag(nip, "close_nipple_1/2in_x_1-1/8in_316", "lightgray")
+    xv0 = xn0 - NIP_LEN + NPT12_ENGAGE                   # solenoid inlet port face
+    sol = _wbox(xv0 - SOL_PORT_L, xv0, y1 - SOL_BODY_Y / 2, y1 + SOL_BODY_Y / 2, z2 - SOL_BODY_X / 2, z2 + SOL_BODY_X / 2)
+    sol -= Pos(inch(xv0 + 0.01), inch(y1), inch(z2)) * Rot(0, -90, 0) * Cylinder(inch(NPT12_OD / 2), inch(NPT12_ENGAGE + 0.01), align=(C, C, MIN))
+    sol -= Pos(inch(xv0 - SOL_PORT_L - 0.01), inch(y1), inch(z2)) * X_AX * Cylinder(inch(NPT12_OD / 2), inch(NPT12_ENGAGE), align=(C, C, MIN))
+    coil = Pos(inch(xv0 - SOL_PORT_L / 2), inch(y1), inch(z2 + SOL_BODY_X / 2)) * Cylinder(
+        inch(SOL_W / 2), inch(SOL_TOTAL - SOL_BODY_X), align=(C, C, MIN))
+    solenoid = tag(sol + coil, "solenoid_USS2-00069", "dimgray")
+    valve = [se1, se2, nipple, solenoid]
+
+    # ---------------- electronics: same Hammond 1554J2GY + gland drilling as the shower.
+    # Local enclosure frame (w = depth from the floor, v = across, u = along) -> world:
+    # w -> -Z (floor UP, lid DOWN), v -> +Y (DT gland wall faces the room), u -> +X (cord wall faces the plug end).
+    x_e0 = H_ENC_X1 - ENC_L / IN
+    y_c = H_ENC_YB + ENC_W / IN / 2
+    enc_pl = Plane(origin=(inch(x_e0), inch(y_c), inch(H_ENC_ZT)), x_dir=(0, 0, -1), z_dir=(1, 0, 0))
+
+    def E(shape):
+        return enc_pl.location * shape
+
+    def ebox(du, dv, dw, u0, v0, w0):
+        return E(Pos(w0 + dw / 2, v0 + dv / 2, u0 + du / 2) * Box(dw, dv, du))
+
+    def to_global(w, v_, u):
+        return (inch(x_e0) + u, inch(y_c) + v_, inch(H_ENC_ZT) - w)
+
+    wt = ENC_WALL
+    base = ebox(ENC_L, ENC_W, ENC_BASE_D, 0, -ENC_W / 2, 0) - ebox(ENC_L - 2 * wt, ENC_W - 2 * wt, ENC_BASE_D, wt, -ENC_W / 2 + wt, wt)
+    lid = ebox(ENC_L, ENC_W, ENC_D - ENC_BASE_D, 0, -ENC_W / 2, ENC_BASE_D) - ebox(
+        ENC_L - 2 * wt, ENC_W - 2 * wt, ENC_D - ENC_BASE_D - wt, wt, -ENC_W / 2 + wt, ENC_BASE_D)
+    w_pan = wt + ENC_BOSS_H
+    panel = ebox(ENC_PANEL[0], ENC_PANEL[1], ENC_PANEL[2], (ENC_L - ENC_PANEL[0]) / 2, -ENC_PANEL[1] / 2, w_pan)
+    w_c = w_pan + ENC_PANEL[2]
+    psu = ebox(PSU[0], PSU[1], PSU[2], 52, -38, w_c)
+    relay = ebox(RELAY[0], RELAY[1], RELAY[2], 92.0, 8, w_c)
+    wagos = [("wago_221-413_hot", WAGO413, 18, -36.35), ("wago_221-413_neutral", WAGO413, 18, -14.35),
+             ("wago_221-413_ground", WAGO413, 18, 7.65), ("wago_221-415_+12V", WAGO415, 51, 6),
+             ("wago_221-415_GND", WAGO415, 71.5, 6)]
+    w_g = 26.0
+    # same holes as the shower box; on the sink the element cord takes the +10 mm M20 (outer, so its
+    # loop radius is >= CORD_BEND_R) and the power cord the -24 mm one.
+    glands = [("gland_M20_power_cord", "M20", "bot", -24), ("gland_M20_element_cord", "M20", "bot", 10),
+              ("gland_M16_DT06-6S_control", "M16", "front", 30),
+              ("gland_M16_cutoff_leads", "M16", "top", -24), ("gland_M12_solenoid_leads", "M12", "top", 0),
+              ("gland_M12_ntc", "M12", "top", 20)]
+    elec = [tag(base, "enclosure_base_Hammond_1554J2GY", "gainsboro"),
+            tag(lid, "enclosure_lid_Hammond_1554J2GY", "gainsboro"),
+            tag(panel, "inner_panel_Hammond_1554JPL", "darkgray"),
+            tag(psu, "psu_MeanWell_IRM-30-12ST", "royalblue"),
+            tag(relay, "relay_TE_T9AP1D52-12", "black")]
+    for name, d, u0, v0 in wagos:
+        elec.append(tag(ebox(d[0], d[1], d[2], u0, v0, w_c), name, "orange"))
+    hole_cut, gland_ends = [], {}
+    for name, size, wall, vv in glands:
+        thr, hexd, hexh, domed, domeh, nutd, prot = GLAND[size]
+        g = Pos(0, 0, -wt - prot) * Cylinder(nutd / 2, prot, align=(C, C, MIN))
+        g += Pos(0, 0, -wt) * Cylinder(thr / 2 - 0.05, wt, align=(C, C, MIN))
+        g += Cylinder(hexd / 2, hexh, align=(C, C, MIN))
+        g += Pos(0, 0, hexh) * Cylinder(domed / 2, domeh, align=(C, C, MIN))
+        hcyl = Cylinder(thr / 2, wt, align=(C, C, MIN))
+        if wall == "bot":
+            g = Pos(w_g, vv, 0) * Rot(180, 0, 0) * g
+            hc = Pos(w_g, vv, 0) * hcyl
+            gland_ends[name] = (w_g, vv, -(hexh + domeh))
+        elif wall == "top":
+            g = Pos(w_g, vv, ENC_L) * g
+            hc = Pos(w_g, vv, ENC_L - wt) * hcyl
+            gland_ends[name] = (w_g, vv, ENC_L + hexh + domeh)
+        else:
+            g = Pos(w_g, ENC_W / 2, vv) * Rot(-90, 0, 0) * g
+            hc = Pos(w_g, ENC_W / 2 - wt, vv) * Rot(-90, 0, 0) * hcyl
+            gland_ends[name] = (w_g, ENC_W / 2 + hexh + domeh, vv)
+        elec.append(tag(E(g), name, "dimgray"))
+        hole_cut.append(E(hc))
+    for hc in hole_cut:
+        elec[0] = tag(elec[0] - hc, elec[0].label, "gainsboro")
+    z_r0 = v["z_ef0"] - ELEM_HOUSING_L
+    l630 = _w(tag(cyl(L630R_D / 2, L630R_L, z_r0 - L630R_L, x=eoff), "cord_connector_L6-30R_Leviton_2623", "black"))
+    elec.append(l630)
+
+    def cable(points, d_in, label, t0, t1):
+        path = Spline(*points, tangents=[t0, t1])
+        prof = Plane(origin=points[0], z_dir=path.tangent_at(0)) * Circle(inch(d_in / 2))
+        return tag(sweep(prof, path), label, "black")
+
+    # element cord: straight out of the L6-30R along -X, one horizontal U-turn (radius = half the
+    # gland offset, >= CORD_BEND_R) back into the cord wall. No height added; the loop is the unplug slack.
+    gx, gy, gz = to_global(*gland_ends["gland_M20_element_cord"])
+    x0, z0 = inch(z_r0 - L630R_L - 0.02), inch(e_el)
+    Rl = gy / 2
+    xa = min(gx, x0 - inch(0.3))
+    zs = [z0 + (gz - z0) * f for f in (0, 0.1, 0.3, 0.5, 0.7, 1.0)]
+    pts = [(x0, 0, zs[0]), (xa, 0, zs[1]), (xa - Rl * 0.7071, Rl * (1 - 0.7071), zs[2]), (xa - Rl, Rl, zs[3]),
+           (xa - Rl * 0.7071, Rl * (1 + 0.7071), zs[4]), (gx, gy, zs[5])]
+    elec.append(cable(pts, CORD_D, "cord_element_14-3_SJOOW", (-1, 0, 0), (1, 0, 0)))
+    loop_r = Rl / IN
+    px, py, pz = to_global(*gland_ends["gland_M20_power_cord"])
+    elec.append(tag(Pos(px, py, pz) * Rot(0, -90, 0) * Cylinder(inch(CORD_D / 2), inch(1.0), align=(C, C, MIN)),
+                    "cord_power_14-3_SJOOW_to_wall_outlet_(stub)", "black"))
+    x, y, z = to_global(*gland_ends["gland_M16_DT06-6S_control"])
+    pts = [(x, y, z), (x, y + inch(0.30), z), (x - inch(0.25), y + inch(0.50), z), (x - inch(0.8), y + inch(0.55), z),
+           (x - inch(1.4), y + inch(0.55), z)]
+    elec.append(cable(pts, PIGTAIL_D, "pigtail_connector_control_DT06-6S", (0, 1, 0), (-1, 0, 0)))
+    elec.append(tag(Pos(x - inch(1.4), y + inch(0.55), z) * Box(DT6[0], DT6[2], DT6[1], align=(MAX, C, C)),
+                    "connector_control_DT06-6S", "darkslategray"))
+
+    # ---------------- mount: two wall clamps round the tube + HDPE hanger for the enclosure
+    mount = []
+    for i, pos in enumerate(H_WALL_CLAMP_POS):
+        zc = z_sp0 + pos
+        z0_ = zc - WCLAMP_W / 2
+        cl = ring(r_t + WCLAMP_CUSH + WCLAMP_T, r_t + WCLAMP_CUSH, WCLAMP_W, z0_)
+        cl += Pos(0, inch((WALL_Y + (-(r_t + WCLAMP_CUSH))) / 2), inch(zc)) * Box(
+            inch(1.8), inch(-(r_t + WCLAMP_CUSH) - WALL_Y), inch(WCLAMP_W))
+        cl -= cyl(r_t + WCLAMP_CUSH, WCLAMP_W + 0.2, z0_ - 0.1)
+        mount.append(_w(tag(cl, f"wall_clamp_{i+1}_3in_standoff_(generic)", "silver")))
+        mount.append(_w(tag(ring(r_t + WCLAMP_CUSH, r_t, WCLAMP_W, z0_), f"wall_clamp_{i+1}_cushion_EPDM", "black")))
+    zt = H_ENC_ZT + PLATE_T
+    y_f = H_ENC_YB + ENC_W / IN
+    mount.append(tag(_wbox(x_e0, H_ENC_X1, H_ENC_YB, y_f, H_ENC_ZT, zt), "enclosure_hanger_plate_HDPE_(custom)", "khaki"))
+    aw, ah = H_HANGER_ARM
+    for i, xc in enumerate(H_HANGER_X):
+        mount.append(tag(_wbox(xc - aw / 2, xc + aw / 2, WALL_Y + PLATE_T, H_ENC_YB - 0.01, zt - ah, zt),
+                         f"enclosure_hanger_arm_{i+1}_HDPE_(custom)", "khaki"))
+    mount.append(tag(_wbox(min(H_HANGER_X) - 0.6, max(H_HANGER_X) + 0.6, WALL_Y, WALL_Y + PLATE_T, zt - 2.0, zt),
+                     "enclosure_hanger_wall_plate_HDPE_(custom)", "khaki"))
+
+    layers = {"shell": shell, "ports": ports, "internals": internals, "safety": safety,
+              "valve": valve, "electronics": elec, "mount": mount}
+
+    # ---------------- insulation (optional): sleeve between the 3" clamps + far-cap pad
+    if insulation:
+        zf0 = z_jb + CLAMP3_W / 2 + 0.02
+        zf1 = z_jt - CLAMP3_W / 2 - 0.02
+        foam = _w(tag(ring(r_t + FOAM_T, r_t, zf1 - zf0, zf0), "f", "lightgreen"))
+        for x_c, e in ((x_in, H_IN_E), (x_sn, H_SN_E), (x_out, H_OUT_E)):     # open collars at the ports
+            foam -= Pos(inch(x_c), 0, inch(e)) * Y_AX * Cylinder(inch(FC_OD / 2 + 0.15), inch(6), align=(C, C, MIN))
+        for pos in H_WALL_CLAMP_POS:
+            zc = z_sp0 + pos
+            foam -= _w(ring(r_t + FOAM_T + 0.1, r_t - 0.01, WCLAMP_W + 0.06, zc - WCLAMP_W / 2 - 0.03))
+        foam = tag(foam, "foam_sleeve_0.5in_closed_cell", "lightgreen")
+        pad = cyl(CAP_FACE_R - 0.02, FOAM_T, z_top)
+        pad -= Pos(inch(cx), inch(cy), inch(z_top)) * Rot(0, 0, co_ang - 90) * Box(
+            inch(CO_BRACKET_L + 2 * CO_TERM_L + 0.2), inch(CO_BRACKET_W + 0.3), inch(3))
+        pad = _w(tag(pad, "foam_far_cap_pad_0.5in_closed_cell", "lightgreen"))
+        layers["insulation"] = [foam, pad]
+
+    groups = [Compound(children=vv, label=k) for k, vv in layers.items()]
+    unit = Compound(children=groups, label=f"jimmy_shower_v2_tank_{variant}_{L:g}in_horizontal")
+    g_in, g_sn, g_out = (coupling_generatrix(H_IN_E, H_PORT_FACE), coupling_generatrix(H_SN_E, H_SENSOR_FACE),
+                         coupling_generatrix(H_OUT_E, H_PORT_FACE))
+    tw_tip = r_th0 - TW_PEN
+    info = {"variant": variant, "orient": "horizontal", "L": L, "z_top": z_top,
+            "elem_offset": eoff, "x_in": x_in, "x_sn": x_sn, "x_out": x_out,
+            "pos_in_from_el_face": H_IN_POS, "pos_sn_from_el_face": H_SN_POS, "pos_out_from_el_face": L - H_OUT_FROM_FAR,
+            "e_in": H_IN_E, "e_sn": H_SN_E, "e_out": H_OUT_E,
+            "gen_in": g_in, "gen_sn": g_sn, "gen_out": g_out,
+            "tw_tip_y": tw_tip, "tw_tip_to_legs": tw_tip - ELEM_SHEATH_D / 2,
+            "solenoid_port_z": z2, "coil_top": z2 + SOL_TOTAL - SOL_BODY_X / 2, "sol_bottom": z2 - SOL_BODY_X / 2,
+            "outlet_bore_top": H_OUT_E + WALL_HOLE_D / 2, "air_layer": SPOOL_ID / 2 - (H_OUT_E + WALL_HOLE_D / 2),
+            "fer_fillet_toe_r": eoff + FER15_OD / 2 + H_FILLET15, "fer_bead_r": eoff + FER15_OD / 2 + 0.035,
+            "cord_loop_r": loop_r, "enc_x0": x_e0}
+    return unit, layers, info
+
+
+CLEARANCE_PAIRS_H = [("cutoff", "clamp_3in_far_end"), ("coupling_hot_outlet", "clamp_3in_far_end"),
+                     ("street_elbow_1", "clamp_3in_far_end"), ("street_elbow_2", "clamp_3in_far_end"),
+                     ("solenoid", "thermowell"), ("solenoid", "coupling_sensor"), ("solenoid", "spool"),
+                     ("solenoid", "wall_clamp_2_3in"), ("coupling_hot_outlet", "wall_clamp_2_3in"),
+                     ("coupling_sensor", "wall_clamp_2_3in"), ("coupling_sensor", "wall_clamp_1_3in"),
+                     ("coupling_cold_inlet", "wall_clamp_1_3in"), ("coupling_cold_inlet", "clamp_3in_element_end"),
+                     ("thermowell", "element"), ("ntc_probe", "element"), ("element", "spool"), ("element", "ferrule"),
+                     ("clamp_1.5in", "clamp_3in_element_end"), ("clamp_1.5in", "enclosure_base"),
+                     ("clamp_1.5in", "enclosure_hanger"), ("enclosure_base", "clamp_3in_element_end"),
+                     ("gland_M16_cutoff", "clamp_3in_element_end"), ("gland_M12_solenoid", "clamp_3in_element_end"),
+                     ("enclosure_hanger_arm_1", "cord_connector_L6-30R"), ("enclosure_hanger_arm_2", "cord_connector_L6-30R"),
+                     ("enclosure_hanger_arm_1", "element"), ("cord_element", "cord_power"),
+                     ("cord_element", "enclosure_base"), ("cord_element", "cord_connector_L6-30R"),
+                     ("cord_element", "enclosure_hanger_wall"), ("connector_control", "enclosure_base"),
+                     ("relay", "psu"), ("relay", "gland_M12_ntc"), ("psu", "gland_M16_cutoff_leads")]
+
+
 def clash_check(layers, tol_mm3=1.0):
     parts = [s for v in layers.values() for s in v]
     hits = []
@@ -547,10 +919,10 @@ CLEARANCE_PAIRS = [("cutoff", "clamp_3in_top"), ("cutoff", "solenoid"),
                    ("cord_power", "cord_element")]
 
 
-def clearances(layers):
+def clearances(layers, pairs=None):
     parts = {s.label: s for v in layers.values() for s in v}
     res = []
-    for a, b in CLEARANCE_PAIRS:
+    for a, b in (pairs or CLEARANCE_PAIRS):
         pa = [p for k, p in parts.items() if k.startswith(a)]
         pb = [p for k, p in parts.items() if k.startswith(b)]
         if pa and pb:
@@ -573,17 +945,29 @@ if __name__ == "__main__":
     print("envelope in (X x Y x Z):", round(bb.size.X / IN, 2), round(bb.size.Y / IN, 2), round(bb.size.Z / IN, 2),
           "| z range", round(bb.min.Z / IN, 2), round(bb.max.Z / IN, 2),
           "| x", round(bb.min.X / IN, 2), round(bb.max.X / IN, 2), "| y", round(bb.min.Y / IN, 2), round(bb.max.Y / IN, 2))
-    z_top_in = info["z_top"]
-    print("parts above the top cap outer face (z %.3f):" % z_top_in)
-    for k, v in layers.items():
-        for s_ in v:
-            zt = s_.bounding_box().max.Z / IN
-            if zt > z_top_in + 1e-3:
-                print("   %-40s top z %.3f  (+%.3f)" % (s_.label, zt, zt - z_top_in))
+    horiz = info.get("orient") == "horizontal"
+    if horiz:
+        band = TC3_FLANGE_OD / 2 if False else CLAMP3_OD / 2
+        print("HORIZONTAL: L x H x D = %.2f x %.2f x %.2f in (X along wall x Z x Y from the wall plane)"
+              % (bb.size.X / IN, bb.size.Z / IN, bb.max.Y / IN - WALL_Y))
+        print("parts outside the 3in clamp-ring height band (z +-%.3f):" % band)
+        for k, v in layers.items():
+            for s_ in v:
+                b_ = s_.bounding_box()
+                if b_.max.Z / IN > band + 1e-3 or b_.min.Z / IN < -band - 1e-3:
+                    print("   %-44s z %.3f .. %.3f" % (s_.label, b_.min.Z / IN, b_.max.Z / IN))
+    else:
+        z_top_in = info["z_top"]
+        print("parts above the top cap outer face (z %.3f):" % z_top_in)
+        for k, v in layers.items():
+            for s_ in v:
+                zt = s_.bounding_box().max.Z / IN
+                if zt > z_top_in + 1e-3:
+                    print("   %-40s top z %.3f  (+%.3f)" % (s_.label, zt, zt - z_top_in))
     hits = clash_check(layers)
     print("clashes:", len(hits))
     for h in hits[:40]:
         print("  ", h)
     print("min clearances (in):")
-    for c in clearances(layers):
+    for c in clearances(layers, CLEARANCE_PAIRS_H if horiz else None):
         print("   %-28s %-28s %6.3f" % c)

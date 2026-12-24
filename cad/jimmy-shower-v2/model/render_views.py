@@ -32,16 +32,17 @@ def clipped(m, box):
     return v[k]
 
 
-def main(out, paths, title="", box=None, views=None, skip=()):
+def main(out, paths, title="", box=None, views=None, skip=(), grid=None):
     meshes = [(layer_of(p), mesh.Mesh.from_file(p)) for p in paths if layer_of(p) not in skip]
     meshes = [(n, type("M", (), {"vectors": clipped(m, box)})) for n, m in meshes]
     meshes = [(n, m) for n, m in meshes if len(m.vectors)]
     allp = np.concatenate([m.vectors.reshape(-1, 3) for _, m in meshes]) / 25.4
     lo, hi = allp.min(0), allp.max(0)
     views = views or [(20, -60, "iso"), (0, -90, "front (from +Y)"), (0, 0, "side (from +X)"), (90, -90, "plan (from above)")]
-    fig = plt.figure(figsize=(5 * len(views), 10))
+    rows, cols = grid or (1, len(views))
+    fig = plt.figure(figsize=(5 * len(views), 10) if grid is None else (16, 10))
     for i, (el, az, t) in enumerate(views):
-        ax = fig.add_subplot(1, len(views), i + 1, projection="3d")
+        ax = fig.add_subplot(rows, cols, i + 1, projection="3d")
         ax.set_proj_type("ortho")
         for name, m in meshes:
             pc = Poly3DCollection(m.vectors / 25.4, facecolor=COLORS.get(name, "lightsteelblue"),
@@ -54,7 +55,10 @@ def main(out, paths, title="", box=None, views=None, skip=()):
         ax.tick_params(labelsize=6)
         ax.set_xlabel("x in", fontsize=6); ax.set_ylabel("y in", fontsize=6); ax.set_zlabel("z in", fontsize=6)
     fig.suptitle(f"{title}   shown extent {hi[0]-lo[0]:.2f} x {hi[1]-lo[1]:.2f} x {hi[2]-lo[2]:.2f} in (X x Y x Z)", fontsize=10)
-    plt.subplots_adjust(left=0.0, right=1.0, bottom=0.02, top=0.93, wspace=0.0)
+    if grid is None:
+        plt.subplots_adjust(left=0.0, right=1.0, bottom=0.02, top=0.93, wspace=0.0)
+    else:
+        plt.subplots_adjust(left=0.02, right=0.98, bottom=0.03, top=0.94, wspace=0.05, hspace=0.08)
     plt.savefig(out, dpi=80)
 
 
@@ -71,4 +75,5 @@ if __name__ == "__main__":
     views = None
     if "--wallbox" in sys.argv:   # control box: the face is +Z
         views = [(25, -60, "iso"), (90, -90, "face (from the room)"), (0, 0, "side (from +X)"), (0, -90, "bottom edge (from -Y)")]
-    main(out, paths, out.rsplit("/", 1)[-1][:-4], box=box, skip=skip, views=views)
+    grid = (2, 2) if "--grid" in sys.argv else None   # long flat parts (horizontal sink): 2 x 2 panels
+    main(out, paths, out.rsplit("/", 1)[-1][:-4], box=box, skip=skip, views=views, grid=grid)
