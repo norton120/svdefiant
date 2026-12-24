@@ -74,16 +74,23 @@ FER15_LEN = 1.375         # the cap reducer's 1.5" ferrule: 3" sealing face -> 1
 # Port spool: Oakstills "Tri Clamp Spool with 1/2 inch FNPT Port", 3", SS304, Amazon B0GYRHGJH9,
 # $38.80. Length 70 mm (listing text, 2026-12-24). Port size/position/projection not published:
 PS_LEN = 70.0 / 25.4      # 2.756" face to face (listing)
-HC_OD = 1.10              # ASSUMED port bung OD (same as a 1/2" half coupling)
-HC_LEN = 1.00             # ASSUMED, generous: bung projection beyond the tube OD -> FNPT face 2.50" from the axis
-HC_FILLET = 0.06          # ASSUMED factory weld bead round the bung
+HC_OD = 1.10              # ASSUMED 1/2" 150# cast half coupling OD (rev E welded ports; also the port-spool bung)
+HC_LEN = 0.875            # ASSUMED half coupling length -> FNPT face 2.375" from the axis
+HC_FILLET = 0.12          # ASSUMED fillet weld leg round the welded couplings
 PS_PORT_AT = PS_LEN / 2   # ASSUMED port centred along the section
 NPT12_OD = 0.840          # ASME B1.20.1, 1/2" NPT major dia (bom s1)
 NPT12_ENGAGE = 0.53       # ASSUMED hand-tight + wrench makeup of 1/2" NPT
 WALL_HOLE_D = 0.62        # ASSUMED hole through the tube wall under the bung
 # Stacks, element end first. "P" = port spool, a number = plain 3" spool of that length (in).
-SHOWER_STACK = ("P", 4.0, "P", 6.0, "P")     # inlet, sensor, hot outlet
-SINK_STACK = ("P", "P", 6.0)                 # inlet, sensor (the hot outlet is the far eccentric cap)
+# Rev E (2026-12-24): the port spools were ~2 months out, so each tank is ONE stock plain spool
+# with ordinary radial 1/2" half couplings welded on (WELD_PORTS). Port spools still work ("P").
+SHOWER_STACK = (18.0,)
+SINK_STACK = (12.0,)
+INLET_H = 1.75            # cold inlet centre above the element-end cap's inner face
+SENSOR_H = 8.25           # sensor centre above the cap's inner face: 0.69" above the element tip (as rev C)
+OUTLET_BELOW_TOP = 1.25   # shower hot outlet centre below the spool's TOP face (coupling edge 0.70", 0.40" clear
+                          # of the 3" clamp lip)
+SINK_SENSOR_POS = 5.50    # sink sensor centre from the element-end spool face
 # Cap reducers. Concentric (shower): Brewers Hardware TCCAPRED30X15, 304, $22, overall length 1.375"
 # (brewershardware.com). Eccentric (sink, both ends): Glacier Tanks B3155MP-G300-150-OFFSET, 304,
 # $41.99; offset and length NOT published.
@@ -157,7 +164,8 @@ ENC_WALL = 3.0            # ASSUMED wall thickness
 ENC_BOSS_H = 6.0          # ASSUMED panel boss height above the floor
 ENC_X0 = 2.50             # enclosure back face; 1.0" standoff from the 125 F tube wall
 ENC_Y0 = 0.0              # enclosure centred on the tank axis (90 mm box -> 0.63" off the wall plane)
-ENC_Z0 = 10.25            # enclosure bottom (rev D): its saddles sit on the plain 6" section, clear of the clamp rings
+ENC_Z0 = 10.25            # enclosure bottom, port-spool stack: its saddles sit on the plain 6" section
+ENC_Z0_WELDED = 3.50      # enclosure bottom, single welded spool (rev E): above the inlet, out of the drip path
 PSU = (91.0, 39.5, 28.5)              # IRM-30-12ST, Mean Well spec (L x W x H mm)
 RELAY = (50.29, 27.43, 27.94)         # T9AP1D52-12, TE product page (L x W x H mm)
 WAGO413 = (18.6, 18.7, 8.3)           # 221-413 datasheet (depth, width, height)
@@ -302,27 +310,37 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
     z_jt = z_sp1 + GASKET_T / 2
     z_tci = z_sp1 + GASKET_T              # inside face of top / far cap
     z_top = z_tci + CAP_T                 # outer face of top / far cap
-    pz = [z0 + PS_PORT_AT for kind, z0, z1 in secs if kind == "P"]
     plains = [(z0, z1) for kind, z0, z1 in secs if kind == "plain"]
+    names = ("cold_inlet", "sensor", "hot_outlet")
+    port_ang = ((H_IN_ANG, H_SN_ANG) if horiz else (INLET_ANG, SENSOR_ANG, OUTLET_ANG))
+    # port centres: port spools ("P") in stack order, or (rev E) welded couplings on a single plain spool
+    welded = all(kind == "plain" for kind, _, _ in secs)
+    enc_z0 = ENC_Z0_WELDED if welded else ENC_Z0
+    if welded:
+        pz = [z_bci + INLET_H, z_sp0 + SINK_SENSOR_POS] if horiz else [z_bci + INLET_H, z_bci + SENSOR_H,
+                                                                     z_sp1 - OUTLET_BELOW_TOP]
+    else:
+        pz = [z0 + PS_PORT_AT for kind, z0, z1 in secs if kind == "P"]
     z_in, z_sn = pz[0], pz[1]
     z_out = pz[2] if len(pz) > 2 else None   # sink: the hot outlet is the far eccentric cap
 
     # ================================ shell ================================
-    port_ang = ((H_IN_ANG, H_SN_ANG) if horiz else (INLET_ANG, SENSOR_ANG, OUTLET_ANG))
     shell, ports = [], []
     pi = 0
     for i, (kind, z0, z1) in enumerate(secs):
         sec = ring(SPOOL_OD / 2, SPOOL_ID / 2, z1 - z0, z0)
         sec += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z0)
         sec += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z1 - TC_FLANGE_T)
-        if kind == "P":
-            zc, ang = z0 + PS_PORT_AT, port_ang[pi]
+        here = [(n, zc, a) for n, zc, a in zip(names, pz, port_ang) if z0 < zc < z1] if (welded or kind == "P") else []
+        for name, zc, ang in here:
             x, y = polar(SPOOL_OD / 2, ang)
             sec -= Pos(inch(x), inch(y), inch(zc)) * radial(Cylinder(inch(WALL_HOLE_D / 2), inch(0.6)), ang)
-            name = ("cold_inlet", "sensor", "hot_outlet")[pi]
-            ports.append(half_coupling_side(zc, ang, f"port_bung_{name}_(factory)"))
-            sec = tag(sec, f"spool_{i+1}_port_{name}_Oakstills_3in_70mm_304", "lightsteelblue")
-            pi += 1
+            lab = f"coupling_{name}_34-P_(welded)" if welded else f"port_bung_{name}_(factory)"
+            ports.append(half_coupling_side(zc, ang, lab))
+        if kind == "P":
+            sec = tag(sec, f"spool_{i+1}_port_{here[0][0]}_Oakstills_3in_70mm_304", "lightsteelblue")
+        elif welded:
+            sec = tag(sec, f"spool_3in_x{z1 - z0:g}in_SP-R300-0{int(z1 - z0):02d}", "lightsteelblue")
         else:
             sec = tag(sec, f"spool_{i+1}_plain_3in_x{z1 - z0:g}in", "lightsteelblue")
         shell.append(sec)
@@ -445,7 +463,7 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
     # ============================ electronics ==============================
     # enclosure local frame: u along +Z, v along +Y, w along +X (w=0 back face)
     def E(shape):
-        return Pos(inch(ENC_X0), inch(ENC_Y0), inch(ENC_Z0)) * (Rot(0, 0, 0) * shape)
+        return Pos(inch(ENC_X0), inch(ENC_Y0), inch(enc_z0)) * (Rot(0, 0, 0) * shape)
 
     def ebox(du, dv, dw, u0, v0, w0):  # local min-corner box -> global
         return E(Pos(w0 + dw / 2, v0 + dv / 2, u0 + du / 2) * Box(dw, dv, du))
@@ -508,7 +526,7 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
     elec.append(l630)
 
     def to_global(w, v, u):
-        return (inch(ENC_X0) + w, inch(ENC_Y0) + v, inch(ENC_Z0) + u)
+        return (inch(ENC_X0) + w, inch(ENC_Y0) + v, inch(enc_z0) + u)
 
     def cable(points, d_in, label, color="black", t0=None, t1=None):
         path = Spline(*points, tangents=[t0, t1]) if t0 else Spline(*points)
@@ -548,10 +566,12 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
     # ================================ mount ================================
     r_t = SPOOL_OD / 2
     mount = []
-    # wall clamps on the plain sections, clear of the 3" clamp rings (ring half-width + 0.10)
-    ring_clr = CLAMP3_W / 2 + 0.10 + WCLAMP_W / 2
-    wz = [plains[0][0] - GASKET_T / 2 + ring_clr + 0.5,
-          (plains[-1][0] + plains[-1][1]) / 2]
+    if welded:   # rev C rules: wall clamps just above the inlet / below the outlet coupling welds
+        wz = [z_in + HC_OD / 2 + HC_FILLET + 0.10 + WCLAMP_W / 2,
+              z_out - HC_OD / 2 - HC_FILLET - 0.10 - WCLAMP_W / 2]
+    else:        # port-spool stack: on the plain sections, clear of the 3" clamp rings
+        ring_clr = CLAMP3_W / 2 + 0.10 + WCLAMP_W / 2
+        wz = [plains[0][0] - GASKET_T / 2 + ring_clr + 0.5, (plains[-1][0] + plains[-1][1]) / 2]
     for i, zc in enumerate(wz):
         z0 = zc - WCLAMP_W / 2
         cl = ring(r_t + WCLAMP_CUSH + WCLAMP_T, r_t + WCLAMP_CUSH, WCLAMP_W, z0)
@@ -561,11 +581,14 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
         mount.append(tag(cl, f"wall_clamp_{i+1}_3in_standoff_(generic)", "silver"))
         mount.append(tag(ring(r_t + WCLAMP_CUSH, r_t, WCLAMP_W, z0), f"wall_clamp_{i+1}_cushion_EPDM", "black"))
     # enclosure: backing plate on the 1554 corner holes + 2 saddle blocks + 2 hose clamps
-    ez_c = ENC_Z0 + ENC_L / IN / 2
+    ez_c = enc_z0 + ENC_L / IN / 2
     plate = Pos(inch(ENC_X0 - PLATE_T / 2), inch(ENC_Y0), inch(ez_c)) * Box(inch(PLATE_T), ENC_W, ENC_L)
     mount.append(tag(plate, "enclosure_backing_plate_HDPE_(custom)", "khaki"))
-    p0, p1 = plains[-1]                   # saddles on the plain 6" section, clear of its clamp rings
-    hz = [p0 + CLAMP3_W / 2 + 0.15 + SADDLE_H / 2, p1 - CLAMP3_W / 2 - 0.15 - SADDLE_H / 2]
+    if welded:   # rev C: one saddle low on the box, one just below the sensor coupling
+        hz = [enc_z0 + 1.0, z_sn - HC_OD / 2 - HC_FILLET - 0.2 - SADDLE_H / 2]
+    else:
+        p0, p1 = plains[-1]               # saddles on the plain 6" section, clear of its clamp rings
+        hz = [p0 + CLAMP3_W / 2 + 0.15 + SADDLE_H / 2, p1 - CLAMP3_W / 2 - 0.15 - SADDLE_H / 2]
     for i, zc in enumerate(hz):
         x0 = 0.9
         sb = Pos(inch((x0 + ENC_X0 - PLATE_T) / 2), 0, inch(zc)) * Box(inch(ENC_X0 - PLATE_T - x0), inch(1.6), inch(SADDLE_H))
@@ -847,9 +870,12 @@ def _build_horizontal(L, variant, insulation, v):
 
     # ---------------- mount: two wall clamps round the tube + HDPE hanger for the enclosure
     mount = []
-    p0, p1 = plains[-1]                  # both wall clamps on the plain 6" section, clear of its clamp rings
-    off = CLAMP3_W / 2 + 0.15 + WCLAMP_W / 2
-    wcz = (p0 + off, p1 - off)
+    if v["welded"]:                      # rev C positions, between the ports
+        wcz = (z_sp0 + 3.60, z_sp0 + 8.10)
+    else:                                # port-spool stack: both on the plain 6" section, clear of its clamp rings
+        p0, p1 = plains[-1]
+        off = CLAMP3_W / 2 + 0.15 + WCLAMP_W / 2
+        wcz = (p0 + off, p1 - off)
     for i, zc in enumerate(wcz):
         z0_ = zc - WCLAMP_W / 2
         cl = ring(r_t + WCLAMP_CUSH + WCLAMP_T, r_t + WCLAMP_CUSH, WCLAMP_W, z0_)
@@ -906,10 +932,11 @@ def _build_horizontal(L, variant, insulation, v):
 
 CLEARANCE_PAIRS_H = [("cutoff", "clamp_3in_element_end"), ("cutoff", "clamp_1.5in_element"), ("cutoff", "ferrule_1.5in_element"),
                      ("cutoff", "enclosure_base"), ("cutoff", "gland_M16_cutoff"),
-                     ("port_bung_cold_inlet", "clamp_3in_element_end"), ("port_bung_cold_inlet", "clamp_3in_mid_1"),
-                     ("port_bung_sensor", "clamp_3in_mid_1"), ("port_bung_sensor", "clamp_3in_mid_2"),
+                     ("coupling_cold_inlet", "clamp_3in_element_end"), ("coupling_cold_inlet", "clamp_3in_mid_1"),
+                     ("coupling_sensor", "clamp_3in_mid_1"), ("coupling_sensor", "clamp_3in_mid_2"),
                      ("thermowell", "element"), ("ntc_probe", "element"), ("element", "spool"), ("element", "ferrule"),
-                     ("wall_clamp_1_3in", "clamp_3in_mid_2"), ("wall_clamp_2_3in", "clamp_3in_far_end"),
+                     ("coupling_cold_inlet", "wall_clamp_1_3in"), ("coupling_sensor", "wall_clamp_1_3in"),
+                     ("coupling_sensor", "wall_clamp_2_3in"), ("wall_clamp_1_3in", "clamp_3in_mid_2"), ("wall_clamp_2_3in", "clamp_3in_far_end"),
                      ("clamp_1.5in_far", "clamp_3in_far_end"), ("street_elbow_1", "clamp_1.5in_far"),
                      ("solenoid", "clamp_1.5in_far"), ("solenoid", "adapter_1.5in"), ("solenoid", "clamp_3in_far_end"),
                      ("solenoid", "end_cap_far_end"), ("street_elbow_2", "clamp_3in_far_end"),
@@ -944,9 +971,11 @@ def clash_check(layers, tol_mm3=1.0):
 
 
 CLEARANCE_PAIRS = [("cutoff", "clamp_3in_top"), ("cutoff", "solenoid"),
-                   ("port_bung_hot_outlet", "clamp_3in_top"), ("port_bung_hot_outlet", "clamp_3in_mid_4"),
-                   ("port_bung_cold_inlet", "clamp_3in_bottom"), ("port_bung_cold_inlet", "clamp_3in_mid_1"),
-                   ("port_bung_sensor", "clamp_3in_mid_2"), ("port_bung_sensor", "clamp_3in_mid_3"),
+                   ("coupling_hot_outlet", "wall_clamp_2_3in"), ("coupling_cold_inlet", "wall_clamp_1_3in"),
+                   ("coupling_sensor", "enclosure_saddle_block_2"), ("coupling_sensor", "enclosure_base"),
+                   ("coupling_hot_outlet", "clamp_3in_top"), ("coupling_hot_outlet", "clamp_3in_mid_4"),
+                   ("coupling_cold_inlet", "clamp_3in_bottom"), ("coupling_cold_inlet", "clamp_3in_mid_1"),
+                   ("coupling_sensor", "clamp_3in_mid_2"), ("coupling_sensor", "clamp_3in_mid_3"),
                    ("solenoid", "enclosure_base"), ("solenoid", "thermowell"), ("solenoid", "wall_clamp_2_3in"),
                    ("close_nipple", "clamp_3in_top"), ("solenoid", "clamp_3in_top"), ("solenoid", "clamp_3in_mid_4"),
                    ("cord_element", "cord_connector_L6-30R"), ("cord_element", "clamp_1.5in"),

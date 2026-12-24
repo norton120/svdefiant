@@ -1,22 +1,29 @@
-# Jimmy Shower V2 — session handoff (2026-12-24, rev D)
+# Jimmy Shower V2 — session handoff (2026-12-24, rev E)
 
 **Spec (authoritative):** wiki page `Jimmy-Shower-V2`
 **Files:** this dir, branch `jimmy-shower-v2-cad`, PR #143 (not merged)
 **Writable clone:** /data/workspace/repos/sv · **CAD env:** `source /data/workspace/cad/env.sh`, then `bash model/build_all.sh`
 
 ## State
-- **Rev D: no welding.** Both tanks are built only from bought tri-clamp parts. Each joint is a 3" clamp + gasket. The only shop work left is two #6-32 holes for the cutoff. The weld sheets are deleted.
+- **Rev E:** each tank is one stock spool between bought cap reducers, with ordinary radial ½" couplings welded on: 3 on the shower, 2 on the sink. No cap is welded.
+  - Rev D's no-weld port spools were dropped: delivery around Feb 21–23.
 - 304 is accepted for the tank parts.
-- **Shower:** stock concentric cap reducer, then port spool / 4" / port spool / 6" / port spool, then a plain cap with the cutoff. 27.6" tall including the plug; 6 joints.
-- **Sink:** stock eccentric cap (port DOWN, element) + cutoff, then port spool / port spool / 6", then the same eccentric cap (port UP = hot outlet), elbows and the solenoid. 24.0" L × 4.56" H rigid; 4 joints.
-- The model, renders, BOM (bom.md §1 and §3) and plumbing schematic are all updated. No clashes.
+- Weld/machining sheets: `weld/jimmy_shower_v2_weld_drawings.pdf`.
+  - W1: shower spool, 3 couplings.
+  - W2: shower top cap, drill/tap only.
+  - W3: sink spool, 2 couplings.
+  - W4: sink element-end cap, drill/tap only.
+- **Shower:** 27.2" tall including the plug.
+- **Sink:** 24.4" L × 4.56" H. The hot outlet is the far eccentric cap clocked UP.
+- The model, BOM, README and plumbing schematic are updated. No clashes.
 
 ## Next
-1. When parts arrive, check the assumed values against them: the port spool's port position and projection, the eccentric cap's offset and depth, the cap face thickness, and the element base height. The numbers are generous, so these are checks, not risks.
-2. Pick the sink foot switch.
-3. Write the ESPHome firmware: display UI, thermostat, 10-minute idle heat-off, 15 s valve cap, sensor-fault heat-off.
-4. Design the shower control box (box #1 is the sink version). Ask the owner where it mounts.
-5. Price the wire, fasteners and the sink outlet adapter. Write the `calcs/` sizing script.
+1. When parts arrive, check the assumed values against them: the half coupling OD/length, the eccentric cap's offset and depth, the cap face thickness, and the element base height. The numbers are generous, so these are checks, not risks.
+2. Get a welding quote for W1–W4.
+3. Pick the sink foot switch.
+4. Write the ESPHome firmware: display UI, thermostat, 10-minute idle heat-off, 15 s valve cap, sensor-fault heat-off.
+5. Design the shower control box (box #1 is the sink version). Ask the owner where it mounts.
+6. Price the wire, fasteners and the sink outlet adapter. Write the `calcs/` sizing script.
 
 ## Working with this owner
 - Be brief and plain. Explain any part name or trade term.
