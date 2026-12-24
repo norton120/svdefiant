@@ -14,7 +14,7 @@
   - W3: sink spool, 2 couplings.
   - W4: sink element-end cap, drill/tap only.
 - **Shower:** 27.2" tall including the plug.
-- **Sink:** 24.4" L × 4.56" H. The hot outlet is the far eccentric cap clocked UP.
+- **Sink:** 24.4" L × 4.56" H (owner accepted the length, 2026-12-24). The hot outlet is the far eccentric cap clocked UP.
 - The model, BOM, README and plumbing schematic are updated. No clashes.
 
 ## Next

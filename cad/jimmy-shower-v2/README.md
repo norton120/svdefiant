@@ -18,7 +18,7 @@ Not yet published on the site.
 
 | File | What it is |
 |---|---|
-| `model/tank_unit.py` | Parametric tank unit, rev E: one stock spool per tank (`SHOWER_STACK` / `SINK_STACK`) with radial 1/2" couplings welded on, between bought cap reducers. A port-spool stack (rev D, no welding) still builds if `"P"` sections are put in the stack. `build(18)` = shower, VERTICAL; `build(12)` = sink, HORIZONTAL. Both use the identical enclosure and gland drilling. Layers: shell, ports, internals, safety, valve, electronics, mount, insulation (toggle `insulation=False`). Prints the stack, the envelope, the parts outside the height limit, a solid-on-solid clash check and the closest clearances. |
+| `model/tank_unit.py` | Parametric tank unit, rev E: one stock spool per tank (`SHOWER_LEN` / `SINK_LEN`) with radial 1/2" couplings welded on, between bought cap reducers. `build(18)` = shower, VERTICAL; `build(12)` = sink, HORIZONTAL. Both use the identical enclosure and gland drilling. Layers: shell, ports, internals, safety, valve, electronics, mount, insulation (toggle `insulation=False`). Prints the key heights, the envelope, the parts outside the height limit, a solid-on-solid clash check and the closest clearances. |
 | `model/control_box.py` | Control box #1: Decora plate + cut insert, OLED, 3 buttons, protoboard stack (XIAO, buck, two 5648 drivers, trigger terminal + RC), Carlon B114R box. Prints a clash and fit report. |
 | `model/render_views.py` | Orthographic iso / front / side / plan PNG renderer for the per-layer STLs (`--skip=`, `--box=` clip, `--wallbox` views, `--grid` 2 × 2 layout for the long horizontal sink). |
 | `model/build_all.sh` | Rebuilds every model, render and schematic. Run from this directory. |
