@@ -11,3 +11,4 @@ Not yet published on the site.
 - `out/` — exported STEP (open in FreeCAD) and STL files
 - `calcs/` — sizing calculations
 - `schematics/` — plumbing and wiring diagrams
+- `bom.md` — bill of materials (draft)
