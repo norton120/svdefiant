@@ -15,3 +15,4 @@ $PY model/render_views.py out/control_box.png out/stl/control_box_*.stl --wallbo
 $PY model/render_views.py out/control_box_internals.png out/stl/control_box_*.stl --wallbox --skip=box,plate
 $PY schematics/wiring.py
 $PY schematics/plumbing.py
+$PY weld/weld_drawings.py

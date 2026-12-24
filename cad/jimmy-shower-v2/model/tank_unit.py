@@ -1,10 +1,12 @@
 """Jimmy Shower V2 - tank unit, parametric build123d model.
 
-    python model/tank_unit.py 18      # shower variant (18" spool, air switch)
+    python model/tank_unit.py 18      # shower variant (18" spool)
     python model/tank_unit.py 12      # sink variant   (12" spool)
 
-The one design parameter is SPOOL_LEN_IN. The air switch (Presair TVM111A)
-is fitted only on the shower variant (spool >= 15").
+The one design parameter is SPOOL_LEN_IN. Both variants have the identical
+enclosure (rev B, 2026-12-24): triggers wire to the control box, so the tank
+has no trigger connector and no air switch. One DT06-6S control plug:
+1 +12V, 2 GND, 3 element relay drive, 4 temp sense, 5 solenoid drive (low side), 6 spare.
 
 Units: the model is built in millimetres (STEP is mm). Dimensions are written
 in inches as the sources give them and converted with IN.
@@ -91,6 +93,9 @@ CO_BODY_H = 0.45          # ASSUMED disc body height above the bracket
 CO_BTN_D, CO_BTN_H = 0.20, 0.12      # ASSUMED reset button
 CO_TERM_L = 0.30          # ASSUMED 90-deg bent QC tab reach
 CO_ANG = 90.0             # cutoff sits on the front (+Y) side of the outlet
+TAP6_D = 0.1065           # #36 tap drill for #6-32 UNC
+TAP6_DEPTH = 0.18         # drill depth to full diameter (cap is 0.25"; leaves 0.07")
+TAP6_THREAD = 0.15        # min full-thread depth (bottoming tap)
 
 # ---------------------------------------------------------------- valve ----
 NIP_LEN = 1.97            # 1/2" 316 hex nipple overall (pipingnow 40HN0600D; BFO 27-P not published)
@@ -106,25 +111,23 @@ SOL_BODY_X = 1.60         # ASSUMED body block depth along the coil axis
 SOL_BODY_Y = 1.75         # ASSUMED body block width
 
 # ---------------------------------------------------------- electronics ----
-# Hammond 1554H2GY polycarbonate IP66 (hammondenclosuresales.com table):
-# 180 x 120 mm, overall depth 60 mm (base 45 + lid 15), inner panel 1554HPL 168 x 107.
-# Mounting holes (outside the gasket) 87 x 167 mm.
-ENC_L, ENC_W, ENC_D, ENC_BASE_D = 180.0, 120.0, 60.0, 45.0
-ENC_PANEL = (168.0, 107.0, 1.5)       # 16 ga steel panel (Hammond)
-ENC_HOLES = (167.0, 87.0)
+# Hammond 1554J2GY polycarbonate (hammondenclosuresales.com 1554 table, 2026-12-24):
+# 160 x 90 mm, overall depth 60 mm (base 45 + lid 15), inner panel 1554JPL 147 x 76.
+# Mounting holes (outside the gasket) 147 x 57 mm. (Was 1554H2GY 180 x 120 in rev A.)
+ENC_L, ENC_W, ENC_D, ENC_BASE_D = 160.0, 90.0, 60.0, 45.0
+ENC_PANEL = (147.0, 76.0, 1.5)        # 1554JPL steel panel (Hammond)
+ENC_HOLES = (147.0, 57.0)
 ENC_WALL = 3.0            # ASSUMED wall thickness
 ENC_BOSS_H = 6.0          # ASSUMED panel boss height above the floor
 ENC_X0 = 2.50             # enclosure back face; 1.0" standoff from the 125 F tube wall
-ENC_Y0 = 0.25             # enclosure centre in Y (shifted forward off the wall)
+ENC_Y0 = 0.0              # enclosure centred on the tank axis (90 mm box -> 0.63" off the wall plane)
 ENC_Z0 = 3.50             # enclosure bottom, above the inlet, out of the drip path
 PSU = (91.0, 39.5, 28.5)              # IRM-30-12ST, Mean Well spec (L x W x H mm)
 RELAY = (50.29, 27.43, 27.94)         # T9AP1D52-12, TE product page (L x W x H mm)
 WAGO413 = (18.6, 18.7, 8.3)           # 221-413 datasheet (depth, width, height)
 WAGO415 = (18.6, 29.7, 8.3)           # ASSUMED 221-415 width
-TVM_BODY = (38.0, 28.0, 25.0)         # ASSUMED TVM111A body (u, v, w) mm
 L630R_D, L630R_L = 2.08, 3.56         # Leviton C2623 (Raptor Supplies listing)
-DT4 = (30.94, 18.19, 18.39)           # DT06-4S, TE (L, W, H mm)
-DT2 = (28.40, 15.01, 15.77)           # DT06-2S, TE (L, W, H mm)
+DT6 = (30.94, 18.19, 22.63)           # DT06-6S, TE product page (L, W, H mm)
 CORD_D = 0.45             # ASSUMED 14/3 SJOOW OD
 PIGTAIL_D = 0.25          # ASSUMED DT pigtail cable OD
 # Generic nylon cable glands, ASSUMED dims: (thread dia, outside hex circ dia,
@@ -205,11 +208,9 @@ def half_coupling_side(z_c, ang, label):
     return tag(c, label, "lightgray")
 
 
-def build(spool_len_in=18.0, shower=None, insulation=True):
+def build(spool_len_in=18.0, insulation=True):
     L = float(spool_len_in)
-    if shower is None:
-        shower = L >= 15
-    variant = "shower" if shower else "sink"
+    variant = "shower" if L >= 15 else "sink"   # the spool length is the only difference
     # ---- key heights (inches) ----
     z_bci = CAP_T                         # inside face of bottom cap (bom datum)
     z_jb = CAP_T + GASKET_T / 2           # bottom joint plane
@@ -235,6 +236,11 @@ def build(spool_len_in=18.0, shower=None, insulation=True):
     cap_b = tag(cap_b, "end_cap_bottom_16AMP-R300", "steelblue")
     cap_t = cyl(CAP_FACE_R, CAP_T, z_tci) + ring(TC3_FLANGE_OD / 2, CAP_FACE_R - 0.01, TC_FLANGE_T, z_tci)
     cap_t -= cyl(WALL_HOLE_D / 2, 1, z_tci - 0.3)
+    for sx in (-1, 1):   # cutoff bracket: 2 x #6-32 blind tapped (modelled at the #36 tap drill)
+        hx, hy = polar(CO_R, CO_ANG)
+        hx += sx * CO_HOLE_CC / 2 * math.cos(math.radians(CO_ANG - 90))
+        hy += sx * CO_HOLE_CC / 2 * math.sin(math.radians(CO_ANG - 90))
+        cap_t -= cyl(TAP6_D / 2, TAP6_DEPTH, z_tci + CAP_T - TAP6_DEPTH, x=hx, y=hy)
     cap_t = tag(cap_t, "end_cap_top_16AMP-R300", "steelblue")
     gasket_b = tag(ring(TC3_FLANGE_OD / 2, SPOOL_ID / 2, GASKET_T, CAP_T), "gasket_3in_bottom_40RXPX-300-FDA", "white")
     gasket_t = tag(ring(TC3_FLANGE_OD / 2, SPOOL_ID / 2, GASKET_T, z_sp1), "gasket_3in_top_40RXPX-300-FDA", "white")
@@ -340,20 +346,22 @@ def build(spool_len_in=18.0, shower=None, insulation=True):
     w_pan = wt + ENC_BOSS_H
     panel = ebox(ENC_PANEL[0], ENC_PANEL[1], ENC_PANEL[2], (ENC_L - ENC_PANEL[0]) / 2, -ENC_PANEL[1] / 2, w_pan)
     w_c = w_pan + ENC_PANEL[2]           # component seating plane
-    psu = ebox(PSU[0], PSU[1], PSU[2], 70, -53, w_c)
-    relay = ebox(RELAY[0], RELAY[1], RELAY[2], 105, -10, w_c)
-    wagos = [("wago_221-413_hot", WAGO413, 80, -10), ("wago_221-413_neutral", WAGO413, 66, 22),
-             ("wago_221-413_ground", WAGO413, 60, -10), ("wago_221-415_+12V", WAGO415, 88, 22),
-             ("wago_221-415_GND", WAGO415, 110, 22)]
-    # glands: (name, size, wall 'bot'|'top', v)
+    # panel spans u 6.5..153.5, v -38..+38. PSU on the wall (-v) half, relay + 12 V WAGOs on the
+    # front (+v) half, the 120 V WAGOs low down next to the cord glands.
+    psu = ebox(PSU[0], PSU[1], PSU[2], 52, -38, w_c)
+    relay = ebox(RELAY[0], RELAY[1], RELAY[2], 92.0, 8, w_c)
+    wagos = [("wago_221-413_hot", WAGO413, 18, -36.35), ("wago_221-413_neutral", WAGO413, 18, -14.35),
+             ("wago_221-413_ground", WAGO413, 18, 7.65), ("wago_221-415_+12V", WAGO415, 51, 6),
+             ("wago_221-415_GND", WAGO415, 71.5, 6)]
+    # glands: (name, size, wall 'bot'|'top'|'front', v (or u for 'front'))
     w_g = 26.0
-    glands = [("gland_M20_element_cord", "M20", "bot", -40), ("gland_M20_power_cord", "M20", "bot", -12),
-              ("gland_M16_DT06-4S_control", "M16", "bot", 14), ("gland_M16_DT06-2S_trigger", "M16", "bot", 38),
-              ("gland_M16_cutoff_leads", "M16", "top", -30), ("gland_M12_solenoid_leads", "M12", "top", -5),
-              ("gland_M12_ntc", "M12", "top", 15)]
-    elec = [tag(base, "enclosure_base_Hammond_1554H2GY", "gainsboro"),
-            tag(lid, "enclosure_lid_Hammond_1554H2GY", "gainsboro"),
-            tag(panel, "inner_panel_Hammond_1554HPL", "darkgray"),
+    glands = [("gland_M20_element_cord", "M20", "bot", -24), ("gland_M20_power_cord", "M20", "bot", 10),
+              ("gland_M16_DT06-6S_control", "M16", "front", 30),
+              ("gland_M16_cutoff_leads", "M16", "top", -24), ("gland_M12_solenoid_leads", "M12", "top", 0),
+              ("gland_M12_ntc", "M12", "top", 20)]
+    elec = [tag(base, "enclosure_base_Hammond_1554J2GY", "gainsboro"),
+            tag(lid, "enclosure_lid_Hammond_1554J2GY", "gainsboro"),
+            tag(panel, "inner_panel_Hammond_1554JPL", "darkgray"),
             tag(psu, "psu_MeanWell_IRM-30-12ST", "royalblue"),
             tag(relay, "relay_TE_T9AP1D52-12", "black")]
     for name, d, u0, v0 in wagos:
@@ -366,21 +374,21 @@ def build(spool_len_in=18.0, shower=None, insulation=True):
         g += Pos(0, 0, -wt) * Cylinder(thr / 2 - 0.05, wt, align=(C, C, MIN))        # thread in wall
         g += Cylinder(hexd / 2, hexh, align=(C, C, MIN))
         g += Pos(0, 0, hexh) * Cylinder(domed / 2, domeh, align=(C, C, MIN))
+        hcyl = Cylinder(thr / 2, wt, align=(C, C, MIN))
         if wall == "bot":   # outside = -u
             g = Pos(w_g, v, 0) * Rot(180, 0, 0) * g
-        else:
+            hc = Pos(w_g, v, 0) * hcyl
+            gland_ends[name] = (w_g, v, -(hexh + domeh))
+        elif wall == "top":
             g = Pos(w_g, v, ENC_L) * g
+            hc = Pos(w_g, v, ENC_L - wt) * hcyl
+            gland_ends[name] = (w_g, v, ENC_L + hexh + domeh)
+        else:               # front side wall, outside = +v; here 'v' is the u position
+            g = Pos(w_g, ENC_W / 2, v) * Rot(-90, 0, 0) * g
+            hc = Pos(w_g, ENC_W / 2 - wt, v) * Rot(-90, 0, 0) * hcyl
+            gland_ends[name] = (w_g, ENC_W / 2 + hexh + domeh, v)
         elec.append(tag(E(g), name, "dimgray"))
-        hole_cut.append(E(Pos(w_g, v, 0 if wall == "bot" else ENC_L - wt) * Cylinder(thr / 2, wt, align=(C, C, MIN))))
-        gland_ends[name] = (w_g, v, -(hexh + domeh) if wall == "bot" else ENC_L + hexh + domeh)
-    if shower:
-        v_t = 40.0
-        tvm = Pos(w_g, v_t, ENC_L - wt - TVM_BODY[0]) * Box(TVM_BODY[2], TVM_BODY[1], TVM_BODY[0], align=(C, C, MIN))
-        tvm += Pos(w_g, v_t, ENC_L - wt) * Cylinder(12.7 / 2 - 0.05, wt + 10, align=(C, C, MIN))   # 1/2" bushing
-        tvm += Pos(w_g, v_t, ENC_L) * Cylinder(22 / 2, 4, align=(C, C, MIN))                         # panel nut
-        tvm += Pos(w_g, v_t, ENC_L + 10) * Cylinder(4.8 / 2, 10, align=(C, C, MIN))                  # air spout
-        elec.append(tag(E(tvm), "air_switch_Presair_TVM111A", "white"))
-        hole_cut.append(E(Pos(w_g, v_t, ENC_L - wt) * Cylinder(12.7 / 2, wt, align=(C, C, MIN))))
+        hole_cut.append(E(hc))
     for hc in hole_cut:
         elec[0] = tag(elec[0] - hc, elec[0].label, "gainsboro")
     # L6-30R on the element blades (it has to sit there; its cord runs to the enclosure)
@@ -410,12 +418,13 @@ def build(spool_len_in=18.0, shower=None, insulation=True):
     px, py, pz = to_global(*gland_ends["gland_M20_power_cord"])
     elec.append(cable([(px, py, pz), (px, py, pz - inch(1.0)), (px, py, pz - inch(2.5))], CORD_D,
                       "cord_power_14-3_SJOOW_to_wall_outlet_(stub)"))
-    for gname, dims, lab in (("gland_M16_DT06-4S_control", DT4, "connector_control_DT06-4S"),
-                             ("gland_M16_DT06-2S_trigger", DT2, "connector_trigger_DT06-2S")):
-        x, y, z = to_global(*gland_ends[gname])
-        tail = inch(2.0)
-        elec.append(cable([(x, y, z), (x, y, z - tail / 2), (x, y, z - tail)], PIGTAIL_D, f"pigtail_{lab}"))
-        elec.append(tag(Pos(x, y, z - tail) * Box(dims[2], dims[1], dims[0], align=(C, C, MAX)), lab, "darkslategray"))
+    # control pigtail: out of the front wall (+Y), turns down, DT06-6S plug hangs below
+    x, y, z = to_global(*gland_ends["gland_M16_DT06-6S_control"])
+    pts = [(x, y, z), (x, y + inch(0.35), z), (x, y + inch(0.55), z - inch(0.25)), (x, y + inch(0.6), z - inch(0.8)),
+           (x, y + inch(0.6), z - inch(1.6))]
+    elec.append(cable(pts, PIGTAIL_D, "pigtail_connector_control_DT06-6S", t0=(0, 1, 0), t1=(0, 0, -1)))
+    elec.append(tag(Pos(x, y + inch(0.6), z - inch(1.6)) * Box(DT6[2], DT6[1], DT6[0], align=(C, C, MAX)),
+                    "connector_control_DT06-6S", "darkslategray"))
 
     # ================================ mount ================================
     r_t = SPOOL_OD / 2
@@ -504,7 +513,10 @@ CLEARANCE_PAIRS = [("cutoff", "coupling_top_outlet"), ("cutoff", "clamp_3in_top"
                    ("coupling_sensor", "enclosure_saddle_block_2"), ("enclosure_base", "spool"),
                    ("enclosure_backing_plate", "spool"), ("solenoid", "clamp_3in_top"),
                    ("cord_element", "clamp_3in_bottom"), ("cord_element", "gland_M20_power_cord"),
-                   ("relay", "psu"), ("air_switch", "wago_221-415_GND"), ("psu", "enclosure_lid")]
+                   ("relay", "psu"), ("relay", "gland_M12_ntc"), ("psu", "gland_M16_cutoff_leads"),
+                   ("wago_221-413_ground", "gland_M16_DT06-6S_control"), ("psu", "enclosure_lid"),
+                   ("connector_control", "thermowell"), ("connector_control", "enclosure_saddle_block_2"),
+                   ("cord_power", "cord_element")]
 
 
 def clearances(layers):

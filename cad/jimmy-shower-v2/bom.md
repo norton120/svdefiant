@@ -1,6 +1,6 @@
 # Jimmy Shower V2: tank unit and control box BOM
 
-Researched 2026-12-24. The spec is wiki page **Jimmy-Shower-V2**. Prices and stock were read from the vendor pages on that date. Shipping and the welding labour are not included.
+Researched 2026-12-24; **rev B** the same day (triggers wire to the control box; the tank has one DT 6-pin connector and no air switch). The spec is wiki page **Jimmy-Shower-V2**. Prices and stock were read from the vendor pages on that date. Shipping and the welding labour are not included.
 
 ## 1. Port layout check (bottom cap)
 
@@ -115,7 +115,7 @@ Sourcing:
 | # | Part | Part no. | Vendor | Price | Stock | Key dims / ratings | Source |
 |---|---|---|---|---|---|---|---|
 | 17 | 120 VAC → 12 VDC encapsulated supply, screw terminals | IRM-30-12ST | Digi-Key (Mean Well) | $14.40 | In stock ("ships today") | 12 V, 2.5 A, 30 W | https://www.digikey.com/en/products/detail/mean-well-usa-inc/IRM-30-12ST/7704673 |
-| 18 | Flyback diode ×2 (across relay coil and solenoid coil) | 1N4007-T | Digi-Key | 2 × $0.22 | 27,247 | 1 A, 1000 V | https://www.digikey.com/en/products/detail/diodes-incorporated/1N4007-T/607 |
+| 18 | Flyback diode ×2 (across the relay coil, and across the solenoid coil at the solenoid) | 1N4007-T | Digi-Key | 2 × $0.22 | 27,247 | 1 A, 1000 V | https://www.digikey.com/en/products/detail/diodes-incorporated/1N4007-T/607 |
 
 12 V load, all on during a hot-water burst:
 
@@ -130,56 +130,63 @@ Sourcing:
 - **Downsizing doesn't fit:** the IRM-20-12 (1.67 A) can't carry the 1.67 A solenoid plus the relay, and the IRM-15-12 is smaller still.
 - **Why the load went up:** the semi-direct valve's coil draws twice the GC valve's 10 W.
 
-### Connectors (BuyDeutsch prices and stock)
+### Connectors (BuyDeutsch prices, 2026-12-24)
 
-Sockets go on the tank side, because those pins carry +12 V. **Rows 22–24 (cable side of the control connector) belong to the control box and are counted in §4, not in the tank-unit total.**
+One 6-way DT connector between the tank and the control box. Sockets go on the tank side, because those pins carry +12 V. **The cable side (DT04-6P set) belongs to the control box and is counted in §4 (C9), not in the tank-unit total.**
+
+Pinout (wiki): 1 +12 V, 2 GND, 3 element relay drive, 4 temp sense, 5 solenoid drive (low side), 6 spare.
 
 | # | Part | Part no. | Price | Stock |
 |---|---|---|---|---|
-| 19 | Control, tank side: 4-way plug | DT06-4S | $2.33 | 3,183 |
-| 20 | Wedgelock for DT06-4S | W4S | $0.25 | 4,241 |
-| 21 | Socket contacts ×4, size 16, 16–20 AWG, 13 A | 0462-201-16141 | 4 × $0.59 | 106,240 |
-| 22 | Control, cable side: 4-way receptacle (control box, §4) | DT04-4P | $1.42 | 6,887 |
-| 23 | Wedgelock for DT04-4P (control box, §4) | W4P | $0.29 | 4,885 |
-| 24 | Pin contacts ×4 (control box, §4) | 0460-202-16141 | 4 × $0.25 | 114,077 |
-| 25 | Trigger, tank side: 2-way plug | DT06-2S | $1.39 | 8,049 |
-| 26 | Wedgelock | W2S | $0.21 | 2,975 |
-| 27 | Socket contacts ×2 | 0462-201-16141 | 2 × $0.59 | (above) |
-| 28 | Trigger, switch side: 2-way receptacle | DT04-2P | $1.21 | 4,643 |
-| 29 | Wedgelock | W2P | $0.18 | 3,120 |
-| 30 | Pin contacts ×2 | 0460-202-16141 | 2 × $0.25 | (above) |
+| 19 | Control, tank side: 6-way plug | DT06-6S | $3.30 | Available |
+| 20 | Wedgelock for DT06-6S | W6S | $0.25 | Available |
+| 21 | Socket contacts ×6, size 16, 16–20 AWG, 13 A (pin 6 populated as a spare) | 0462-201-16141 | 6 × $0.59 | Available |
 
-Source: https://www.buydeutsch.com/collections/dt-series
+Source: https://www.buydeutsch.com/products/dt06-6s · /w6s · /0462-201-16141 (BuyDeutsch is closed Dec 24–25 and ships from Dec 28). DT06-6S body: 30.94 × 18.19 × 22.63 mm (TE product page).
 
-The control pinout has no trigger line, so the trigger contacts switch the solenoid's 12 V directly (1.67 A, within the 13 A contacts). That is why the foot trigger still releases water with the heat off.
+Rev A rows removed: the DT06-4S/DT04-4P control set and the whole DT06-2S/DT04-2P trigger set.
 
-### Shower trigger (shower unit only)
+**Solenoid wiring:** solenoid + goes to the tank's +12 V (W4) and solenoid − goes to pin 5, with D2 (row 18) across the coil at the solenoid. The control box switches pin 5 to ground through the second Adafruit 5648 (C13). Water still releases with the heat off, because the heat button gates only the relay.
+
+**Control cable: 6-core 18 AWG** (5 used, pin 6 spare), because it carries the solenoid's 1.67 A. Over a 3 m run the round trip is 6 m × 20.9 mΩ/m × 1.67 A ≈ **0.21 V**. 18 AWG is inside the size-16 contacts' 16–20 AWG range. Not priced: the length depends on the install.
+
+### Stand-alone shower trigger (separate assembly, shower only)
+
+The shower's air button, air line and air switch form a **stand-alone unit under the tub floor**. Only two signal wires run from it to the shower control box's trigger input (C14). It is not part of the tank unit.
 
 | # | Part | Part no. | Vendor | Price | Stock | Key dims / ratings | Source |
 |---|---|---|---|---|---|---|---|
-| 31 | Pneumatic air switch, momentary, SPDT | Presair TVM111A (Tinytrol) | PresAir / Senasys | $21.95 | "In Stock" | 1/2" mounting thread with flats, centre air spout; 21 A, 1 hp @ 125 VAC (no DC rating published; the load is 1.67 A at 12 VDC); operating range −22 to 150 °F | https://presair.com/presair-part-number-index/tvm111a-tinytrol-miniature-air-switch/ |
+| T1 | Pneumatic air switch, momentary, SPDT (wire C + NO) | Presair TVM111A (Tinytrol) | PresAir / Senasys | $21.95 | "In Stock" | 1/2" mounting thread with flats, centre air spout; 21 A, 1 hp @ 125 VAC (no DC rating published; the load is now a 3.3 V GPIO at <1 mA); operating range −22 to 150 °F | https://presair.com/presair-part-number-index/tvm111a-tinytrol-miniature-air-switch/ |
 
-The spout's fit with the existing disposal button tubing is not confirmed. Check the tube ID against the spout before ordering.
+- The spout's fit with the existing disposal-button tubing is not confirmed. Check the tube ID against the spout before ordering.
+- The mounting bracket or box under the tub floor and the 2-wire run to the control box are not priced.
+- **Sink trigger:** a foot switch in the kick plate, wired the same way to the sink control box. **Not chosen yet; unpriced.**
 
 ## 3. Cost per unit (tank unit)
 
-Shipping and welding are excluded. Shared tank parts (rows 2–21 and 25–30, excluding rows 22–24) come to **$366.82**.
+Shipping and welding are excluded. Shared tank parts (rows 2–21) come to **$364.30**. Both variants now have the identical tank enclosure; only the spool differs.
 
-| Variant | Tank unit | With control box (§4, $48.74) |
-|---|---|---|
-| **Shower** (3"×18" spool + TVM111A) | **$502.06** | **$550.80** |
-| **Sink** (3"×12" spool, no trigger switch) | **$452.29** | **$501.03** |
+| Variant | Tank unit | + control box (§4, $55.34) | + trigger | **Total** |
+|---|---|---|---|---|
+| **Shower** (3"×18" spool) | **$477.59** | $532.93 | + TVM111A stand-alone trigger (T1) $21.95 | **$554.88** |
+| **Sink** (3"×12" spool) | **$449.77** | $505.11 | + foot switch (not chosen, unpriced) | **$505.11 + foot switch** |
+
+How the rev B totals were reached from rev A ($366.82 shared):
+- Removed the DT06-4S set (rows 19–21, $4.94) and the DT06-2S/DT04-2P trigger sets (rows 25–30, $4.67): −$9.61.
+- Added the DT06-6S set (rows 19–21, $7.09): → $364.30.
+- The TVM111A ($21.95) moved out of the tank unit into the stand-alone shower trigger (T1).
+- The control box went from $48.74 to $55.34 (see §4).
 
 Still unpriced:
 - **Welding:** the four TIG operations in §1 need a local shop quote.
-- **Sink foot switch:** the 2-way DT04-2P connector half is in the BOM, but the switch itself isn't chosen.
-- **Wire and cable:** the tank wiring and the control-box cable (length depends on the install).
+- **Sink foot switch:** not chosen.
+- **Wire and cable:** the tank wiring, the 6-core 18 AWG control cable and the 2-wire trigger run (lengths depend on the install).
+- **Shower trigger mounting** under the tub floor.
 - **Small fasteners.**
 
 What changed the totals:
-- The solenoid went from a $449 placeholder to $48.73.
-- The relay went from $35.03 to $3.16.
-- The control-side DT04-4P set ($2.71) moved into §4.
+- (rev A) The solenoid went from a $449 placeholder to $48.73, and the relay from $35.03 to $3.16.
+- (rev B) DT 6-pin replaces the 4-pin and 2-pin sets; the solenoid driver and trigger input moved into the control box.
 
 ## 4. Control box BOM (sink control box #1)
 
@@ -188,23 +195,38 @@ Off-the-shelf modules on a 4 × 6 cm protoboard behind a Decora blank insert in 
 - `ssd1306_i2c`
 - `adc` + `resistance` + `ntc`
 - `binary_sensor` GPIO buttons
-- `output`/`switch` GPIO for the relay
+- `output`/`switch` GPIO for the relay and the solenoid
+- `binary_sensor` GPIO for the trigger (pull-up, inverted, ~20 ms `delayed_on` debounce)
 
 | # | Part | Part no. | Vendor | Price | Stock (2026-12-24) | Key dims / ratings | Source |
 |---|---|---|---|---|---|---|---|
 | C1 | Display, 0.96" 128×64 monochrome OLED, SSD1306, I²C (STEMMA QT) | Adafruit 326 | Adafruit | $14.00 (holiday price; list $17.50) | In stock | PCB 29.2 × 26.7 mm, screen 26.6 × 19 mm, mounting holes 24 mm apart, ~20 mA, 3.3 V | https://www.adafruit.com/product/326 |
 | C2 | MCU, ESP32-C3, Wi-Fi/BLE | Seeed XIAO ESP32-C3 (SKU 113991054) | Seeed Studio | $4.41 (list $4.90) | Orderable (no stock count shown) | 21 × 17.8 mm; 5 V VIN; 3V3 out 500 mA max; 75 mA Wi-Fi active | https://www.seeedstudio.com/Seeed-XIAO-ESP32C3-p-5431.html |
 | C3 | Buck 12 V → 5 V (feeds XIAO 5 V pin; XIAO's 3V3 runs the OLED and NTC divider) | Adafruit 4739 (MPM3610 5 V) | Adafruit | $5.56 (list $6.95) | In stock | 21 V max in, 5 V 1.2 A out | https://www.adafruit.com/product/4739 |
-| C4 | Low-side MOSFET driver for the relay-drive pin (sinks the 83 mA T9A coil) | Adafruit 5648 (AO3406) | Adafruit | $3.16 | In stock | 3 V logic; 30 V / 3.6 A peak, 70 mΩ; on-board 1N4007 flyback; terminal blocks; 25.4 × 17.7 × 7.2 mm | https://www.adafruit.com/product/5648 |
+| C4 | Low-side MOSFET driver for the relay-drive pin, J3-3 (sinks the 83 mA T9A coil) | Adafruit 5648 (AO3406) | Adafruit | $3.16 | In stock | 3 V logic; 30 V / 3.6 A peak, 70 mΩ; on-board 1N4007 flyback; terminal blocks; 25.4 × 17.7 × 7.2 mm | https://www.adafruit.com/product/5648 |
 | C5 | NTC divider resistor 10 kΩ 1% ¼ W metal film (3V3 → sense; NTC sense → GND) | Yageo MFR-25FBF52-10K | Newark 49AK5968 | $0.10 | 10,338 | 1%, 100 ppm/°C | https://www.newark.com/yageo/mfr-25fbf52-10k/res-10k-0-25w-axial-metal-film/dp/32AK0424 |
 | C6 | ADC filter cap 0.1 µF 50 V X7R radial (sense → GND; τ = 10k ∥ NTC × 0.1 µF ≈ 0.3 ms) | TDK FG28X7R1H104KNT06 | Digi-Key | $0.25 | 72,275 | 50 V X7R | https://www.digikey.com/en/products/detail/tdk-corporation/FG28X7R1H104KNT06/5803202 |
 | C7 | Buttons ×3, 12 mm square tactile with snap-on caps (heat, up, down). The pack has 15. | Adafruit 1010 | Adafruit | $4.76 (list $5.95) | In stock | 12 × 12 mm switches | https://www.adafruit.com/product/1010 |
 | C8 | Carrier, 4 × 6 cm protoboard. The pack has 3. | Adafruit 4785 | Adafruit | $2.00 (list $2.50) | In stock | 40 × 60 mm | https://www.adafruit.com/product/4785 |
-| C9 | Control cable connector, cable side: DT04-4P + W4P + 4 × 0460-202-16141 | rows 22–24 | BuyDeutsch | $2.71 | see rows 22–24 | — | https://www.buydeutsch.com/collections/dt-series |
+| C9 | Control cable connector, cable side: DT04-6P ($2.87) + W6P ($0.28) + 6 × 0460-202-16141 pin, size 16, 16–20 AWG ($0.25) | DT04-6P / W6P / 0460-202-16141 | BuyDeutsch | $4.65 | Available | 6-way receptacle, mates with row 19 | https://www.buydeutsch.com/products/dt04-6p |
 | C10 | Single-gang box, old work, PVC, 14 cu in | Carlon B114R-UPC | Amazon (ASIN B0002HLYLK) | $7.50 | In stock | 4-1/8" × 2-1/4" × **2-3/4" deep** (outside) | https://www.amazon.com/dp/B0002HLYLK |
 | C11 | Decora blank insert (cut a display window and 3 button holes) | Leviton 80414-W | Home Depot | $3.61 (search-listing price; page not fetchable) | not verified | Fills a Decora opening; screws included | https://www.homedepot.com/p/Leviton-Decora-1-Gang-White-Decora-Rocker-Nylon-Standard-Wall-Plate-1-Pack-80414-W-R52-80414-00W/202059798 |
 | C12 | Decora 1-gang wallplate | Leviton 80401-W | EMI Supply | $0.68 | Orderable | Standard size; Decora opening 1.31" × 2.62" (33.3 × 66.7 mm) | https://www.emisupply.com/lev-80401-w-leviton-80401-w-decora-wallplate-standard-size-gang-1-white |
-| | **Control box total** | | | **$48.74** | | | |
+| C13 | Second low-side MOSFET driver, for the **solenoid** (J3-5, 1.67 A for ~3 s bursts, 15 s firmware cap) | Adafruit 5648 (AO3406) | Adafruit | $3.16 | In stock | same as C4; wire its GND with 18 AWG to J3-2 (header pin, not the 2 A JST) | https://www.adafruit.com/product/5648 |
+| C14 | Trigger input terminal, 2-pin, 0.1" pitch (fits the 0.1" protoboard; the 3.5 mm Adafruit 724 does not) | Adafruit 2138 (2-pin) | Adafruit | $0.95 | In stock | 26–20 AWG; ~9 × 6 × 5 mm | https://www.adafruit.com/product/2138 |
+| C15 | Trigger series resistor 1 kΩ 1% ¼ W (J4-1 → GPIO5) | Yageo MFR-25FBF52-1K | Digi-Key | $0.10 (price not read: Digi-Key/Newark blocked the fetch; same series and price as C5) | 63,274 (Digi-Key search listing) | 1%, 100 ppm/°C | https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-1K/13011 |
+| C16 | Trigger filter cap 0.1 µF 50 V X7R (GPIO5 → GND) | TDK FG28X7R1H104KNT06 | Digi-Key | $0.25 | 72,275 | same part as C6 | https://www.digikey.com/en/products/detail/tdk-corporation/FG28X7R1H104KNT06/5803202 |
+| C17 | Gate pull-downs 10 kΩ ×2 (GPIO20 and GPIO10 → GND), so both drivers stay off while the XIAO is in reset | Yageo MFR-25FBF52-10K | Newark 49AK5968 | 2 × $0.10 | 10,338 | same part as C5 | https://www.newark.com/yageo/mfr-25fbf52-10k/res-10k-0-25w-axial-metal-film/dp/32AK0424 |
+| | **Control box total** | | | **$55.34** | | | |
+
+**Solenoid driver rating (C13):**
+- **The AO3406 itself covers it.** Its datasheet rates it 3.6 A continuous at 25 °C and 2.9 A at 70 °C (both at VGS 10 V), 15 A pulsed, RDS(on) < 70 mΩ at 4.5 V. That is about 2.2× and 1.7× the 1.67 A load. At ~0.1 Ω with the 3.3 V gate it dissipates about 0.28 W, roughly +35 °C at 125 °C/W, and only for 3–15 s.
+- **The Adafruit board rating does not cover it continuously.** Adafruit rates the 5648 board for **1.5 A continuous, 3 A peak** (the JST input is 2 A). The 1.67 A solenoid is 11% over the continuous figure and under the peak. It is acceptable here only because the duty is intermittent (≈3 s typical, firmware cap ≈15 s).
+- **Gate drive:** the datasheet gives VGS(th) 1.5–2.5 V and no RDS(on) figure at 3.3 V. Check that the board runs cool on a bench test at 1.67 A for 15 s.
+
+**Trigger input (C14–C16):** J4 pin 1 → 1 kΩ → GPIO5, with 0.1 µF to GND at the pin. J4 pin 2 is GND. The internal pull-up (~45 kΩ) holds it high, and the switch pulls it low.
+- The RC gives about 0.1 ms on press and 4.5 ms on release. With ESPHome debounce this rejects pickup on the long switch run, and the 1 kΩ limits ESD current into the pin.
+- **Not on a strapping pin:** at power-up the 0.1 µF would hold the pin low, and on GPIO9 that would force download mode.
 
 **Display fit, in the 33 × 67 mm portrait opening:**
 - **Display:** the OLED PCB is 26.7 mm wide × 29.2 mm tall, so it fits inside 33 mm with about 3 mm each side. The window cut in the insert only needs to clear the 26.6 × 19 mm glass.
@@ -219,18 +241,24 @@ Off-the-shelf modules on a 4 × 6 cm protoboard behind a Decora blank insert in 
 | Insert | ~3 mm |
 | Gap: OLED module on 5 mm standoffs and button caps (cap height not published; set at assembly) | ~6 mm |
 | Protoboard | 1.6 mm |
-| Rear components: XIAO on headers ~10 mm (tallest), buck ~5 mm, MOSFET board 7.2 mm | ~12 mm |
+| Rear components: XIAO on headers ~10 mm (tallest), trigger terminal ~9 mm, two MOSFET boards 7.2 mm, buck ~5 mm | ~12 mm |
 | **Total** | **≈ 23 mm (0.9")** |
 
 - The B114R is 2-3/4" (70 mm) deep outside, leaving about 40 mm for the cable and the strain relief.
 - Inside, the box is about 51 mm wide. The 40 × 60 mm carrier fits between the screw bosses, whose screws are 3.28" (83 mm) apart.
+- **Rev B rear layout** (model/control_box.py, no clashes): the XIAO and buck are side by side at the top, the two 5648 boards side by side at the bottom (1.6 mm apart), and a 6 mm strip between them holds the NTC divider, the pull-downs, the trigger RC and J4. The board standoffs moved to (±15.4, 9.5) mm (M2) and (±12, −28) mm, where the rear face is free. Stack depth is still 22.6 mm, leaving 50.6 mm behind it for the 6-core cable and the trigger pair.
 
 **Pin plan (XIAO ESP32-C3):**
+The XIAO has 11 GPIOs. Only 7 are clean: GPIO3, 4, 5, 6, 7, 10 and 20. GPIO2, 8 and 9 are strapping pins, and GPIO21 (TX) toggles at boot. Rev B needs 9 signals, so two of the panel buttons go on strapping pins, where a button only matters if it is held at power-up.
 - **NTC:** D1/GPIO3 (ADC1_CH3). Avoid D0/GPIO2, a strapping pin that the divider would hold mid-rail at boot.
 - **I²C:** D4/GPIO6 (SDA) and D5/GPIO7 (SCL).
-- **Buttons:** D2/GPIO4, D3/GPIO5 and D10/GPIO10, with internal pull-ups.
-- **Relay drive:** D7/GPIO20 into C4. GPIO21 (TX) toggles at boot.
-- **Power:** 12 V → C3 → XIAO 5 V. The tank's 12 V and GND come in on the DT04-4P.
+- **Relay drive:** D7/GPIO20 into C4.
+- **Solenoid drive:** D10/GPIO10 into C13 (moved from the HEAT button).
+- **Trigger:** D3/GPIO5 via C14–C16, internal pull-up (moved from the DOWN button).
+- **Buttons, internal pull-ups:** HEAT D2/GPIO4. UP D9/GPIO9 (the XIAO's own BOOT button is already on this pin, so held at power-up it enters download mode, exactly like BOOT). DOWN D8/GPIO8 (a strap only for download mode).
+- **Unused:** D0/GPIO2 and D6/GPIO21.
+- **Outputs at reset:** C17 holds both driver inputs low, so the relay and solenoid are off while the XIAO is in reset or reboots. This is what the wiki's "watchdog → valve closes" rule relies on.
+- **Power:** 12 V → C3 → XIAO 5 V. The tank's 12 V and GND come in on the DT04-6P (pins 1 and 2).
 
 **NTC voltages:** the sense pin reads about 0.92 V at 125 °F (NTC ≈ 3.88 kΩ) and about 1.7 V at 70 °F, within the ADC's 0–2.5 V range at 12 dB attenuation.
 - Open sensor: 3.3 V, above the range.

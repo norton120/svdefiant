@@ -4,8 +4,10 @@
 
 Decora wallplate + blank insert (display window and 3 button holes), Adafruit 326
 OLED on standoffs, 3 x 12 mm tactile buttons, 4 x 6 cm protoboard carrying the
-XIAO ESP32-C3, MPM3610 buck and AO3406 MOSFET driver, all in a Carlon B114R
-single-gang old-work box. Dimensions are from cad/jimmy-shower-v2/bom.md s4.
+XIAO ESP32-C3, MPM3610 buck, two AO3406 MOSFET drivers (element relay, solenoid),
+the trigger input terminal and its RC filter, all in a Carlon B114R
+single-gang old-work box. Rev B (2026-12-24): the solenoid and the trigger moved
+to the control box. Dimensions are from cad/jimmy-shower-v2/bom.md s4.
 Anything tagged "ASSUMED" is not from a datasheet: measure before cutting.
 
 Units mm. Origin: centre of the plate opening, z = 0 at the plate / insert front
@@ -51,6 +53,7 @@ XIAO = (17.8, 21.0, 3.5)                   # 21 x 17.8 (bom); 3.5 mm with shield
 XIAO_HDR = 6.5                             # ASSUMED header height (module total ~10 mm, bom)
 BUCK = (17.8, 15.2, 4.5)                   # Adafruit 4739: size not published, ASSUMED
 MOSFET = (17.7, 25.4, 7.2)                 # Adafruit 5648, bom C4 (25.4 x 17.7 x 7.2)
+TERM2 = (5.0, 6.0, 9.0)                    # Adafruit 2138 2-pin 0.1" terminal, "9 x 6 x 5 mm"; axis order ASSUMED (9 = height)
 
 # ---- stack (z)
 Z_INS_B = -INSERT_T
@@ -131,17 +134,22 @@ def build():
     # ---------------- boards
     pb = tag(box(*PB, 0, 0, Z_PB_B), "protoboard_Adafruit_4785", "seagreen")
     boards = [pb]
-    for i, (x, y, d) in enumerate([(15.0, -0.2, 4.0), (-15.0, -0.2, 4.0), (12.0, -27.0, 5.0), (-12.0, -27.0, 5.0)]):
+    # standoffs sit where the rear face is free, so their screw heads clear the rear modules
+    for i, (x, y, d) in enumerate([(15.4, 9.5, 3.0), (-15.4, 9.5, 3.0), (12.0, -28.0, 4.0), (-12.0, -28.0, 4.0)]):
         boards.append(tag(Pos(x, y, Z_PB_F) * Cylinder(d / 2, GAP, align=(C, C, MIN)), f"board_standoff_{i+1}", "white"))
     # rear side (towards -z)
-    xy_xiao = (0.0, 17.5)
+    xy_xiao = (-11.1, 18.0)
     for s in (-1, 1):
         boards.append(tag(box(2.54, 17.8, XIAO_HDR, xy_xiao[0] + s * 7.62, xy_xiao[1], Z_PB_B, (C, C, MAX)),
                           f"xiao_header_{'L' if s < 0 else 'R'}", "black"))
     boards.append(tag(box(*XIAO, *xy_xiao, Z_PB_B - XIAO_HDR, (C, C, MAX)), "mcu_Seeed_XIAO_ESP32-C3", "dimgray"))
-    boards.append(tag(box(*BUCK, -10.0, -14.0, Z_PB_B, (C, C, MAX)), "buck_Adafruit_4739_MPM3610", "purple"))
-    boards.append(tag(box(*MOSFET, 10.5, -14.0, Z_PB_B, (C, C, MAX)), "mosfet_driver_Adafruit_5648", "purple"))
-    boards.append(tag(box(6.0, 2.5, 2.5, -10.0, 4.0, Z_PB_B, (C, C, MAX)), "ntc_divider_10k_+_0.1uF", "tan"))
+    boards.append(tag(box(*BUCK, 10.5, 19.4, Z_PB_B, (C, C, MAX)), "buck_Adafruit_4739_MPM3610", "purple"))
+    boards.append(tag(box(*MOSFET, -9.6, -12.7, Z_PB_B, (C, C, MAX)), "mosfet_driver_relay_Adafruit_5648", "purple"))
+    boards.append(tag(box(*MOSFET, 9.6, -12.7, Z_PB_B, (C, C, MAX)), "mosfet_driver_solenoid_Adafruit_5648", "purple"))
+    boards.append(tag(box(6.0, 2.5, 2.5, -11.0, 3.6, Z_PB_B, (C, C, MAX)), "ntc_divider_10k_+_0.1uF", "tan"))
+    boards.append(tag(box(6.0, 2.5, 2.5, -2.5, 3.6, Z_PB_B, (C, C, MAX)), "gate_pulldowns_10k_x2", "tan"))
+    boards.append(tag(box(6.0, 2.5, 2.5, 5.0, 3.6, Z_PB_B, (C, C, MAX)), "trigger_rc_1k_+_0.1uF", "tan"))
+    boards.append(tag(box(*TERM2, 11.0, 4.5, Z_PB_B, (C, C, MAX)), "trigger_terminal_Adafruit_2138", "green"))
 
     layers = {"plate": [plate, ins, strap], "box": [bx], "display": display, "buttons": buttons, "boards": boards}
     asm = Compound(children=[Compound(children=v, label=k) for k, v in layers.items()], label="jimmy_shower_v2_control_box_1")

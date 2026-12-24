@@ -3,7 +3,7 @@
     python schematics/wiring.py            -> schematics/wiring.svg  (+ wiring.png preview)
 
 Text source for wiring.svg (schemdraw). Part numbers from cad/jimmy-shower-v2/bom.md.
-Connector pinouts follow the wiki (Jimmy-Shower-V2, "Connectors (Deutsch DT)").
+Connector pinout follows the wiki (Jimmy-Shower-V2, Architecture and controls): DT 6-pin.
 """
 import os
 import sys
@@ -42,10 +42,10 @@ def draw(d):
         text((p[0] + dx, p[1] + dy), name, size, halign=ha)
 
     # ------------------------------------------------------------ frames
-    rect(-1, -3, 47.5, 33.5, None, ls="--", color="gray")
-    text((-0.6, 33.0), "TANK UNIT  (Hammond 1554H2GY enclosure on the tank, plus tank-mounted parts)", 10, halign="left", color="gray")
-    rect(52, -3, 92, 24, None, ls="--", color="gray")
-    text((52.4, 23.5), "CONTROL BOX #1  (Carlon B114R single-gang box, protoboard)", 10, halign="left", color="gray")
+    rect(-1, -3.5, 47.5, 33.5, None, ls="--", color="gray")
+    text((-0.6, 33.0), "TANK UNIT  (Hammond 1554J2GY enclosure on the tank, plus tank-mounted parts)", 10, halign="left", color="gray")
+    rect(52, -8.2, 96, 24.5, None, ls="--", color="gray")
+    text((52.4, 24.0), "CONTROL BOX #1  (Carlon B114R single-gang box, protoboard)", 10, halign="left", color="gray")
 
     # ------------------------------------------------------------ 120 V AC
     yG, yN, yL = 30, 27, 24
@@ -92,69 +92,56 @@ def draw(d):
     pin((4, 15), "−V", "b"); pin((10, 15), "+V", "b")
 
     # ------------------------------------------------------------ 12 V buses
-    y12, y0 = 13, 0
-    line((10, 15), (10, y12), (46, y12), color="red")
-    text((44.5, y12 + 0.45), "+12 V  (W4, 221-415)", FSS, color="red")
-    line((4, 15), (4, y0), (46, y0), color="blue")
-    text((44.5, y0 - 0.5), "GND  (W5, 221-415)", FS, color="blue")
+    # control-cable levels (tank J1 -> box J3), shared by both sides
+    yP, yS, yR, yT, ySp, y0 = 14, 11, 8, 4, 2, 0
+    line((10, 15), (10, yP), (40, yP), color="red")
+    text((33.5, yP + 0.45), "+12 V  (W4, 221-415)", FSS, color="red")
+    line((4, 15), (4, y0), (40, y0), color="blue")
+    text((30, y0 - 0.5), "GND  (W5, 221-415)", FS, color="blue")
 
-    # ---- trigger / solenoid branch
-    xT = 14
-    dot((xT, y12))
-    line((xT, y12), (xT, 11.5))
-    rect(13.2, 8.3, 14.8, 11.5, None)
-    text((14.0, 11.9), "J2", FS)
-    pin((xT, 11.5), "1", "t"); pin((xT, 8.3), "2", "b")
-    text((12.9, 9.9), "DT06-2S\ntrigger\n(tank side,\nsockets)", FSS - 1.5, halign="right")
-    # external trigger beyond J2 (dashed)
-    line((14.8, 11.0), (18.5, 11.0))
-    line((14.8, 8.8), (18.5, 8.8))
-    d.add(elm.Button(color="gray").endpoints((18.5, 11.0), (18.5, 8.8)).label("sink: foot switch\n(DT04-2P, external)", fontsize=FSS, loc="bottom", ofst=0.2, color="gray"))
-    # shower: TVM111A in parallel, inside the enclosure
-    line((xT, 11.2), (11, 11.2))
-    line((xT, 8.6), (11, 8.6))
-    d.add(elm.Switch(color="purple").endpoints((11, 11.2), (11, 8.6)).label("SW1 Presair TVM111A\n(shower unit only)\nair line from the\nexisting air button", fontsize=FSS - 0.5, loc="top", ofst=0.2, color="purple"))
-    line((xT, 8.3), (xT, 7.5))
-    d.add(elm.Inductor2(loops=3).endpoints((xT, 7.5), (xT, 2.5)).label("SOL1  U.S. Solid USS2-00069\n12 VDC NC, 20 W, 1.67 A\n(on top outlet)", fontsize=FSS, loc="top", ofst=0.3))
-    line((xT, 2.5), (xT, y0))
-    dot((xT, 7.5 + 0.0)); dot((xT, 2.5))
-    line((xT, 7.5), (17, 7.5)); line((xT, 2.5), (17, 2.5))
-    d.add(elm.Diode().endpoints((17, 2.5), (17, 7.5)).label("D2 1N4007\nflyback", fontsize=FSS, loc="bottom", ofst=0.2))
-    dot((xT, y0))
+    # ---- relay coil branch (low side switched by the control box)
+    xK = 18
+    dot((xK, yP))
+    d.add(elm.Inductor2(loops=3).endpoints((xK, yP), (xK, yR + 1)).label("K1 coil\n12 VDC, 144 Ω\n83 mA, 1 W", fontsize=FSS, loc="bottom", ofst=0.2))
+    line((xK, yR + 1), (xK, yR), (40, yR))
+    dot((xK, yR + 1))
+    line((xK, yR + 1), (20.5, yR + 1)); dot((20.5, yP))
+    d.add(elm.Diode().endpoints((20.5, yR + 1), (20.5, yP)).label("D1 1N4007", fontsize=FSS, loc="bottom", ofst=0.2))
+    text((26, yR + 0.45), "RELAY DRIVE (coil low side)", FSS)
 
-    # ---- relay coil branch
-    xK = 25
-    dot((xK, y12))
-    d.add(elm.Inductor2(loops=3).endpoints((xK, y12), (xK, 7)).label("K1 coil\n12 VDC, 144 Ω\n83 mA, 1 W", fontsize=FSS, loc="bottom", ofst=0.2))
-    dot((xK, 7))
-    line((xK, y12 - 0.0), (27.5, y12)); dot((27.5, y12))
-    line((xK, 7), (27.5, 7))
-    d.add(elm.Diode().endpoints((27.5, 7), (27.5, y12)).label("D1 1N4007\nflyback", fontsize=FSS, loc="bottom", ofst=0.2))
-    line((xK, 7), (xK, 6), (40, 6))
-    text((32, 6.45), "RELAY DRIVE (coil low side)", FSS)
+    # ---- solenoid branch (low side switched by the control box)
+    xS = 31
+    dot((xS, yP))
+    d.add(elm.Inductor2(loops=3).endpoints((xS, yP), (xS, yS + 0.6)).label("SOL1  U.S. Solid USS2-00069\n12 VDC NC, 20 W, 1.67 A\n(on top outlet)", fontsize=FSS, loc="top", ofst=0.25))
+    line((xS, yS + 0.6), (xS, yS), (40, yS))
+    dot((xS, yS + 0.6)); dot((34, yP))
+    line((xS, yS + 0.6), (34, yS + 0.6))
+    d.add(elm.Diode().endpoints((34, yS + 0.6), (34, yP)).label("D2 1N4007\nat the coil", fontsize=FSS - 0.5, loc="bottom", ofst=0.15))
+    text((37, yS - 0.45), "SOLENOID DRIVE", FSS)
 
     # ---- NTC
-    xR = 34
-    d.add(elm.Thermistor().endpoints((xR, 4), (xR, y0)).label("RT1  NTC 10 kΩ @25 °C, B 3435\nThermoMart NTC10K-C\nin thermowell PETF1202\n(sensor port, 8.5\" up)", fontsize=FSS, loc="bottom", ofst=0.3))
+    xR = 35
+    d.add(elm.Thermistor().endpoints((xR, yT), (xR, y0)).label("RT1  NTC 10 kΩ @25 °C, B 3435\nThermoMart NTC10K-C in\nthermowell PETF1202 (8.5\" up)", fontsize=FSS, loc="bottom", ofst=0.3))
     dot((xR, y0))
-    line((xR, 4), (40, 4))
-    text((37, 4.45), "TEMP SENSE", FSS)
+    line((xR, yT), (40, yT))
+    text((37.5, yT + 0.45), "TEMP SENSE", FSS)
+    text((39.6, ySp), "n/c", FSS - 0.5, halign="right")
 
     # ---- J1 control connector (tank side)
-    rect(40, -1.5, 43, 14.5, None)
-    text((41.5, 15.0), "J1 DT06-4S", FS)
-    text((41.5, -2.1), "control, tank side\n(sockets: carry +12 V)", FSS)
-    for y, n in ((y12, "1 +12V"), (y0, "2 GND"), (6, "3 RLY"), (4, "4 SENSE")):
-        pin((40, y), n, "l")
-    # cable to the control box
-    for y, c in ((y12, "red"), (y0, "blue"), (6, "black"), (4, "black")):
+    rect(40, -1.5, 43, 15.5, None)
+    text((41.5, 16.0), "J1 DT06-6S", FS)
+    text((41.5, -2.2), "control, tank side\n(sockets: carry +12 V)", FSS)
+    pins = ((yP, "1 +12V"), (y0, "2 GND"), (yR, "3 RLY"), (yT, "4 SENSE"), (yS, "5 SOL"), (ySp, "6 spare"))
+    for y, n in pins:
+        pin((40, y), n, "l", FSS - 1)
+    for y, c in ((yP, "red"), (y0, "blue"), (yR, "black"), (yT, "black"), (yS, "black")):
         line((43, y), (54, y), color=c)
-    text((48.5, 7.8), "control cable\n4 × 18 AWG\n(length per install)", FSS)
-    rect(54, -1.5, 57, 14.5, None)
-    text((55.5, 15.0), "J3 DT04-4P", FS)
-    text((55.5, -2.1), "cable side (pins)", FSS)
-    for y, n in ((y12, "1"), (y0, "2"), (6, "3"), (4, "4")):
-        pin((57, y), n, "r")
+    d.add(elm.Line(ls=":", color="gray", lw=1.0).at((43, ySp)).to((54, ySp)))
+    text((48.5, 6.2), "control cable\n6 × 18 AWG\n(pin 6 spare)\nlength per install", FSS)
+    rect(54, -1.5, 57, 15.5, None)
+    text((55.5, 16.6), "J3 DT04-6P\ncable side (pins)", FSS)
+    for y, n in pins:
+        pin((57, y), n.split()[0], "r")
 
     # ------------------------------------------------------------ control box
     def gnd(p):
@@ -163,71 +150,99 @@ def draw(d):
     def v33(p):
         d.add(elm.Vdd(color="darkorange").at(p).label("3V3", fontsize=FSS, color="darkorange"))
 
+    def net12(p, side="l"):
+        line((p[0] - 0.8, p[1]), p, color="red") if side == "l" else None
+        text((p[0] - 0.9, p[1]), "+12V", FSS - 0.5, halign="right", color="red")
+
     line((57, y0), (58.5, y0), color="blue"); gnd((58.5, y0))
-    text((61.5, -1.6), "ground symbols in the control box = J3-2 (tank GND)", FSS, color="blue")
-    # +12 V from J3-1 to buck VIN and driver V+
-    line((57, y12), (58.5, y12), color="red"); dot((58.5, y12))
-    line((58.5, y12), (58.5, 16), (60, 16), color="red")
-    line((58.5, y12), (58.5, 10), (60, 10), color="red")
+    text((66, -7.6), "ground symbols in the control box = J3-2 (tank GND)", FSS, color="blue")
+    # +12 V from J3-1 to the buck
+    line((57, yP), (58.5, yP), (58.5, 18), (60, 18), color="red")
     # U2 buck
-    rect(60, 14.5, 66, 19, "U2  Adafruit 4739", tsize=FSS + 0.5)
-    text((63, 17.3), "MPM3610 buck\n12 V → 5 V, 1.2 A", FSS)
-    pin((60, 16), "VIN", "l"); pin((66, 18), "5V", "r"); pin((63, 14.5), "GND", "b")
-    line((63, 14.5), (63, 14.0)); gnd((63, 14.0))
-    line((66, 18), (xL := 72, 18))
-    text((69, 18.45), "+5V", FSS)
-    # U3 MOSFET driver
-    rect(60, 7, 66, 11.5, "U3  Adafruit 5648", tsize=FSS + 0.5)
-    text((63, 9.4), "AO3406 low-side\ndriver + flyback", FSS - 0.5)
-    pin((60, 10), "V+", "l"); pin((60, 8), "OUT−", "l"); pin((66, 9), "SIG", "r"); pin((63, 7), "GND", "b")
-    line((57, 6), (59.2, 6), (59.2, 8), (60, 8))
-    line((63, 7), (63, 6.6)); gnd((63, 6.6))
+    rect(60, 16.5, 66, 21, "U2  Adafruit 4739", tsize=FSS + 0.5)
+    text((63, 19.2), "MPM3610 buck\n12 V → 5 V, 1.2 A", FSS)
+    pin((60, 18), "VIN", "l"); pin((66, 20), "5V", "r"); pin((63, 16.5), "GND", "b")
+    line((63, 16.5), (63, 16.0)); gnd((63, 16.0))
+    xL, xRr = 74, 82
+    line((66, 20), (xL, 20)); text((70, 20.45), "+5V", FSS)
+    # U5 solenoid driver, U3 relay driver
+    for yo, ref, what in ((yS, "U5", "solenoid"), (yR, "U3", "relay")):
+        rect(60, yo - 1.0, 66, yo + 1.6, None)
+        text((63, yo + 0.75), f"{ref}  Adafruit 5648\n({what}, AO3406)", FSS - 1)
+        pin((60, yo), "OUT−", "l", FSS - 1.5); pin((60, yo + 1.1), "V+", "l", FSS - 1.5)
+        pin((66, yo + 0.5), "SIG", "r", FSS - 1.5); pin((63, yo - 1.0), "", "b")
+        line((57, yo), (60, yo))
+        line((59.2, yo + 1.1), (60, yo + 1.1), color="red"); text((59.1, yo + 1.1), "+12V", FSS - 1.5, halign="right", color="red")
+        line((65.2, yo - 1.0), (65.2, yo - 1.4)); gnd((65.2, yo - 1.4))
+        # SIG -> pull-down -> XIAO
+        line((66, yo + 0.5), (xL, yo + 0.5))
+        dot((68, yo + 0.5))
+        d.add(elm.Resistor().endpoints((68, yo + 0.5), (68, yo - 1.2)).label("10 kΩ", fontsize=FSS - 1.5, loc="bottom", ofst=0.05))
+        gnd((68, yo - 1.2))
+    text((63, 13.9), "U5 GND to J3-2: 18 AWG jumper (1.67 A return)", FSS - 1.5)
     # XIAO
-    xRr = 80
-    rect(xL, 1, xRr, 20, "U1  Seeed XIAO ESP32-C3", tsize=FS)
-    text(((xL + xRr) / 2, 11), "ESPHome\nseeed_xiao_esp32c3", FSS)
-    pins_l = {"5V": 18, "D7 / GPIO20": 9, "D1 / GPIO3 (ADC1_CH3)": 4, "GND": 2}
-    pins_r = {"3V3": 18, "D4 / GPIO6  SDA": 15, "D5 / GPIO7  SCL": 13.5, "D2 / GPIO4": 9, "D3 / GPIO5": 7, "D10 / GPIO10": 5}
+    rect(xL, -6.5, xRr, 22, "U1  Seeed XIAO ESP32-C3", tsize=FS)
+    text(((xL + xRr) / 2, 1.0), "ESPHome\nseeed_xiao_esp32c3", FSS)
+    pins_l = {"5V": 20, "D10 / GPIO10  SOL": yS + 0.5, "D7 / GPIO20  RLY": yR + 0.5, "D1 / GPIO3  ADC": yT,
+              "D3 / GPIO5  TRIG": -3.5, "GND": -5.5}
+    pins_r = {"3V3": 20, "D4 / GPIO6  SDA": 17, "D5 / GPIO7  SCL": 15.5, "D2 / GPIO4  HEAT": 11,
+              "D9 / GPIO9  UP*": 9, "D8 / GPIO8  DOWN*": 7}
     for n, y in pins_l.items():
-        pin((xL, y), n, "l", FSS - 1)
+        pin((xL, y), n, "l", FSS - 1.5)
     for n, y in pins_r.items():
-        pin((xRr, y), n, "r", FSS - 1)
-    line((66, 9), (xL, 9))
-    line((xL, 2), (71, 2), (71, 1.4)); gnd((71, 1.4))
-    line((xRr, 18), (81.5, 18)); v33((81.5, 18))
+        pin((xRr, y), n, "r", FSS - 1.5)
+    line((xL, -5.5), (73, -5.5), (73, -6.1)); gnd((73, -6.1))
+    line((xRr, 20), (83.5, 20)); v33((83.5, 20))
     # SENSE: NTC divider + RC filter
-    line((57, 4), (xL, 4))
-    dot((67, 4)); dot((69.5, 4))
-    d.add(elm.Resistor().endpoints((67, 4), (67, 6.5)).label("R1 10 kΩ 1%", fontsize=FSS, loc="top", ofst=0.15))
-    v33((67, 6.5))
-    d.add(elm.Capacitor().endpoints((69.5, 4), (69.5, 1.6)).label("C1 0.1 µF", fontsize=FSS, loc="bottom", ofst=0.1))
-    gnd((69.5, 1.6))
+    line((57, yT), (xL, yT))
+    dot((70, yT)); dot((72, yT))
+    d.add(elm.Resistor().endpoints((70, yT), (70, yT + 2.2)).label("R1 10 kΩ 1%", fontsize=FSS - 1, loc="top", ofst=0.1))
+    v33((70, yT + 2.2))
+    d.add(elm.Capacitor().endpoints((72, yT), (72, yT - 2.0)).label("C1\n0.1 µF", fontsize=FSS - 1, loc="bottom", ofst=0.1))
+    gnd((72, yT - 2.0))
+    # trigger input J4 -> R3 -> node(C3) -> GPIO5 (internal pull-up)
+    yTr, yTg = -3.5, -5.8
+    rect(54, -6.8, 57, -2.5, None)
+    text((55.5, -2.0), "J4  Adafruit 2138", FSS - 0.5)
+    pin((57, yTr), "1", "r"); pin((57, yTg), "2", "r")
+    d.add(elm.Resistor().endpoints((57, yTr), (63, yTr)).label("R3 1 kΩ", fontsize=FSS - 1, loc="top", ofst=0.1))
+    dot((66, yTr))
+    line((63, yTr), (xL, yTr))
+    d.add(elm.Capacitor().endpoints((66, yTr), (66, yTr - 1.8)).label("C3 0.1 µF", fontsize=FSS - 1, loc="bottom", ofst=0.1))
+    gnd((66, yTr - 1.8))
+    line((57, yTg), (59, yTg), (59, -6.4)); gnd((59, -6.4))
+    # external trigger
+    line((54, yTr), (50.5, yTr), color="gray"); line((54, yTg), (50.5, yTg), color="gray")
+    d.add(elm.Button(color="gray").endpoints((50.5, yTr), (50.5, yTg)).label("trigger (external, 2-wire)\nsink: foot switch (TBD)\nshower: Presair TVM111A\nunder the tub floor", fontsize=FSS - 1, loc="bottom", ofst=0.2, color="gray"))
     # OLED
-    rect(85, 12, 91, 20, "U4  Adafruit 326", tsize=FSS + 0.5)
-    text((88, 16.8), "SSD1306 OLED\n128×64 I²C", FSS)
-    pin((85, 18), "VIN", "l"); pin((85, 15), "SDA", "l"); pin((85, 13.5), "SCL", "l"); pin((88, 12), "GND", "b")
-    line((84, 18), (85, 18)); v33((84, 18))
-    line((xRr, 15), (85, 15)); line((xRr, 13.5), (85, 13.5))
-    line((88, 12), (88, 11.4)); gnd((88, 11.4))
-    # buttons: GPIO (internal pull-up) -> switch -> GND
-    for y, lab in ((9, "SW2 HEAT on/off"), (7, "SW3 UP"), (5, "SW4 DOWN")):
-        d.add(elm.Button().endpoints((xRr, y), (85.5, y)).label(lab, fontsize=FSS - 0.5, loc="top", ofst=0.05))
-        gnd((85.5, y))
-    text((84, 2.8), "Adafruit 1010 12 mm tact\n(internal pull-ups)", FSS - 0.5)
+    rect(87, 14, 93, 22, "U4  Adafruit 326", tsize=FSS + 0.5)
+    text((90, 18.8), "SSD1306 OLED\n128×64 I²C", FSS)
+    pin((87, 20), "VIN", "l"); pin((87, 17), "SDA", "l"); pin((87, 15.5), "SCL", "l"); pin((90, 14), "GND", "b")
+    line((86, 20), (87, 20)); v33((86, 20))
+    line((xRr, 17), (87, 17)); line((xRr, 15.5), (87, 15.5))
+    line((90, 14), (90, 13.4)); gnd((90, 13.4))
+    for y, lab in ((11, "SW2 HEAT on/off"), (9, "SW3 UP"), (7, "SW4 DOWN")):
+        d.add(elm.Button().endpoints((xRr, y), (88.5, y)).label(lab, fontsize=FSS - 0.5, loc="top", ofst=0.05))
+        gnd((88.5, y))
+    text((87.5, 4.6), "Adafruit 1010 12 mm tact\n(internal pull-ups)", FSS - 0.5)
 
     # ------------------------------------------------------------ notes
     notes = ("NOTES\n"
              "1. S1 and K1 are in series in the element hot leg only. S1 opens even if K1 welds or the control box\n"
              "    commands heat on; it is manual reset (press after a ≥25 °F drop).\n"
-             "2. The trigger (J2 / SW1) switches the solenoid's +12 V directly; there is no trigger line to the\n"
-             "    control box, so water releases with the heat off. Heat on/off only gates K1.\n"
-             "3. Firmware: heat off if SENSE reads open (≈3.3 V), shorted (0 V) or out of range. 125 °F ≈ 0.92 V,\n"
-             "    70 °F ≈ 1.7 V (ADC 12 dB atten.). Avoid D0/GPIO2 (strapping) and GPIO21 (toggles at boot).\n"
-             "4. Button-to-pin assignment (HEAT D2, UP D3, DOWN D10) is chosen here; bom.md lists the pins only.\n"
+             "2. Triggers are signal-level inputs to the control box (J4 → R3/C3 → GPIO5, internal pull-up, switch to GND).\n"
+             "    The box opens the solenoid through U5 (low side, J1/J3 pin 5). Water releases with the heat off.\n"
+             "3. FIRMWARE RULES (ESPHome):  a) heat off if SENSE reads open (≈3.3 V), shorted (0 V) or out of range;\n"
+             "    b) idle heat-off: once the tank reaches setpoint, heat turns off after 10 min with no trigger press;\n"
+             "        every trigger press restarts the timer; the HEAT button turns heat back on;\n"
+             "    c) valve open-time cap: close the solenoid after ~15 s of continuous open (watchdog reset drops\n"
+             "        the outputs; the 10 kΩ pull-downs hold U3/U5 off, so the valve closes).\n"
+             "4. Pins: SENSE D1/GPIO3, SOL D10/GPIO10, RLY D7/GPIO20, TRIG D3/GPIO5 avoid the strapping pins and\n"
+             "    GPIO21 (TX, toggles at boot). * UP/DOWN sit on strapping pins GPIO9/GPIO8: harmless unless held at power-up.\n"
              "5. * Cord plug type is not in bom.md; 5-20P shown for the 20 A circuit. Use 14 AWG minimum.\n"
-             "6. Cutoff leads, solenoid leads and the NTC cable enter the enclosure through top-wall glands;\n"
-             "    the cords and DT pigtails through the bottom wall (see model/tank_unit.py).")
-    text((-0.5, -9.0), notes, FSS, halign="left", valign="center")
+             "6. Tank enclosure (Hammond 1554J2GY): cords through two bottom-wall M20 glands, the J1 pigtail through an M16\n"
+             "    gland on the front wall; cutoff leads, solenoid leads and the NTC cable through top-wall glands.")
+    text((-0.5, -10.0), notes, FSS, halign="left", valign="center")
 
 
 def main():
