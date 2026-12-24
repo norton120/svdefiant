@@ -46,16 +46,19 @@ def draw(d):
     text((11.0, 3.6), "bottom cap (no ports besides element)", FS - 2, color="gray")
     d.add(elm.Line(color="darkgoldenrod", lw=3).at((16.3, 3.0)).to((16.3, 7.9)))
     # outlet stack
-    text((17.9, 14.6), "S1 cutoff 160 °F manual reset\non top cap face (in series with element)", FS - 1, color="orangered")
-    arrow((14, 15), (14, 17.2), "1/2\" coupling (top centre)\n+ 1/2\" 316 hex nipple", loc="bottom")
-    box((14, 18.4), 6, 2.4, "SOL1  U.S. Solid USS2-00069\n12 VDC NC, 0 bar min, Cv 4.8\n(threaded straight on)")
-    arrow((14, 19.6), (14, 21.6), "very short run", loc="bottom")
-    box((10.5, 24.0), 5.0, 2.0, "Sink: fixed spigot")
-    box((17.5, 24.0), 5.0, 2.0, "Shower: fixed rain head")
-    d.add(elm.Line(lw=1.6).at((14, 21.6)).to((14, 22.2)))
-    d.add(elm.Line(lw=1.6).at((10.5, 22.2)).to((17.5, 22.2)))
-    arrow((10.5, 22.2), (10.5, 23.0)); arrow((17.5, 22.2), (17.5, 23.0))
-    text((14.4, 22.6), "one or the other per unit", FS - 2, color="gray")
+    text((10.6, 16.4), "S1 cutoff 160 °F manual reset, centre of the PLAIN top cap\n(only part on the cap; in series with element)", FS - 1, color="orangered")
+    d.add(elm.Line(color="orangered", lw=3).at((13.2, 15.0)).to((14.8, 15.0)))
+    text((14.6, 13.7), "hot outlet\nside port", FS - 2, color="firebrick")
+    d.add(elm.Dot(color="firebrick").at((17.5, 13.8)))
+    arrow((17.5, 13.8), (21.0, 13.8), "1/2\" NPT side coupling\n1.25\" below top ferrule\n+ 1/2\" close nipple", loc="bottom")
+    box((24.5, 13.8), 7, 2.4, "SOL1  U.S. Solid USS2-00069\n12 VDC NC, 0 bar min, Cv 4.8\nflow horizontal, coil UP")
+    arrow((24.5, 15.0), (24.5, 17.4), "very short run", loc="bottom")
+    box((21.0, 20.0), 5.0, 2.0, "Sink: fixed spigot")
+    box((28.0, 20.0), 5.0, 2.0, "Shower: fixed rain head")
+    d.add(elm.Line(lw=1.6).at((24.5, 17.4)).to((24.5, 18.2)))
+    d.add(elm.Line(lw=1.6).at((21.0, 18.2)).to((28.0, 18.2)))
+    arrow((21.0, 18.2), (21.0, 19.0)); arrow((28.0, 18.2), (28.0, 19.0))
+    text((24.9, 18.6), "one or the other per unit", FS - 2, color="gray")
     # expansion path (dashed, reverse)
     arrow((10.5, 4.6), (2.75, 4.6), "thermal expansion back-feeds to the accumulator\n≈1.2 % (60→125 °F) ≈ 24 mL per 2 L", color="royalblue", ls="--", loc="bottom")
     # notes
@@ -65,7 +68,8 @@ def draw(d):
          "• No relief (T-and-P) valve: overheating is prevented by the 160 °F manual-reset cutoff S1,\n"
          "   which opens the element feed independently of the relay.\n"
          "• Supply enters from below, so heat cannot rise into the supply line (no heat trap needed).\n"
-         "• Top outlet purges trapped air on the first bursts. No hoses after the solenoid.\n"
+         "• Hot outlet is a side port just below the top ferrule, so it still draws the hottest water. The air above it\n"
+         "   (~25 mL once pressurised) stays as a small cushion; any extra leaves with the first bursts. No hoses after the solenoid.\n"
          "• Solenoid opens on the trigger (foot switch / air switch) whether or not heat is on.", FS)
 
 

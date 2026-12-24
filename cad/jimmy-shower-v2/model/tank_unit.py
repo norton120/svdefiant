@@ -18,14 +18,22 @@ cutting or welding.
 
 Coordinates: Z up, z = 0 at the OUTER face of the bottom cap.
   +X  electronics enclosure side
-  -X  cold inlet side; solenoid coil points this way
-  +Y  front (service side): sensor port, cutoff, clamp wing nuts at 135 deg
+  -X  cold inlet side
+  +Y  front (room / fixture side): hot outlet + solenoid (top), sensor port,
+      clamp wing nuts at 135 deg
   -Y  wall / bulkhead (wall clamps screw to the plane y = WALL_Y)
+
+Height rule (rev C, 2026-12-24): nothing on the top cap except the cutoff; every
+other component mounts on the side of the tube. The hot outlet is a side
+coupling just below the top ferrule; the top cap is a plain cap (no welding).
+The solenoid coil stands UPRIGHT (U.S. Solid: "install it horizontally with the
+coil facing vertically upward. Avoid vertical or backward coil orientation."),
+so the coil top is the one thing that rises above the cap besides the cutoff.
 """
 import math
 import sys
 from build123d import (fillet, Align, Axis, Box, Color, Compound, Cylinder, Plane, Pos,
-                       Rot, Spline, Circle, Torus, sweep, Location)
+                       Rot, Spline, Circle, Torus, sweep, Location, CenterArc, Line, Wire)
 
 IN = 25.4
 C, MIN, MAX = Align.CENTER, Align.MIN, Align.MAX
@@ -51,7 +59,7 @@ FER15_FLANGE_OD = 1.988   # bom row 3
 FER15_LEN = 1.126         # bom row 3 (28.6 mm)
 HC_OD = 1.10              # ASSUMED 1/2" 150# cast half coupling OD (bom s1 assumption)
 HC_LEN = 0.875            # ASSUMED half coupling length
-HC_FILLET = 0.12          # bom s1 assumed fillet weld size on the top coupling
+HC_FILLET = 0.12          # ASSUMED fillet weld leg on the side couplings
 NPT12_OD = 0.840          # ASME B1.20.1, 1/2" NPT major dia (bom s1)
 NPT12_ENGAGE = 0.53       # ASSUMED hand-tight + wrench makeup of 1/2" NPT
 WALL_HOLE_D = 0.62        # bom s1 (0.62" bore through the spool wall)
@@ -59,6 +67,10 @@ INLET_H = 1.75            # spec / bom: inlet centre above inside face of bottom
 SENSOR_H = 8.50           # spec / bom: sensor centre above inside face of bottom cap
 INLET_ANG = 180.0         # inlet faces -X
 SENSOR_ANG = 90.0         # sensor faces +Y (front, reachable through foam)
+OUTLET_BELOW_TOP = 1.25   # hot outlet centre below the spool's TOP ferrule face. Set by:
+                          # coupling edge 0.70" below the face (0.40" clear of the 3" clamp lip,
+                          # which reaches 0.295" below it), fillet toe 0.58" below the sealing face.
+OUTLET_ANG = 90.0         # outlet + solenoid point +Y: out into the room / at the fixture
 
 # ------------------------------------------------------------ internals ----
 ELEM_LEN = 9.0            # BrewHardware: "approximately 9 in long to the TC flange"
@@ -66,7 +78,7 @@ ELEM_FLANGE_T = 0.14      # ASSUMED element TC flange thickness
 ELEM_SHEATH_D = 0.315     # ASSUMED sheath diameter (8 mm)
 ELEM_LEG_CC = 0.84        # ASSUMED leg spacing; must pass the 1.37" ferrule bore
 ELEM_HOUSING_D = 1.50     # ASSUMED blade housing below the flange
-ELEM_HOUSING_L = 1.75     # ASSUMED blade housing length (L6-30P blades inside)
+ELEM_HOUSING_L = 1.75     # ASSUMED - VERIFY ON RECEIPT: element base (blade housing) length below the flange
 CLAMP15_OD = 2.60         # ASSUMED ring OD; envelope 3.5 x 3.75 is from bom s1
 CLAMP15_W = 0.50          # ASSUMED
 CLAMP15_EAR_R = 3.75 - CLAMP15_OD / 2   # from bom s1 envelope 3.75"
@@ -85,29 +97,30 @@ CO_HOLE_CC = 0.937
 CO_BRACKET_W = 0.687
 CO_BRACKET_L = 1.25
 CO_DISC_D = 0.625
-CO_R = 1.08               # bom s1: disc centre radius, bracket laid as a chord
+CO_R = 0.0                # cutoff centred on the top cap (plain cap, nothing else on it)
 CO_END_R = 0.156          # bom s1 (bracket end radius)
 CO_BRACKET_T = 0.04       # ASSUMED
-CO_TRIM_R = 1.42          # FIT FIX: file bracket outer edge to r 1.42" (<=0.087" off the ends) to clear the clamp lip at r 1.45"
 CO_BODY_H = 0.45          # ASSUMED disc body height above the bracket
 CO_BTN_D, CO_BTN_H = 0.20, 0.12      # ASSUMED reset button
 CO_TERM_L = 0.30          # ASSUMED 90-deg bent QC tab reach
-CO_ANG = 90.0             # cutoff sits on the front (+Y) side of the outlet
+CO_ANG = 90.0             # bracket long axis (hole line) along X, parallel to the wall
 TAP6_D = 0.1065           # #36 tap drill for #6-32 UNC
 TAP6_DEPTH = 0.18         # drill depth to full diameter (cap is 0.25"; leaves 0.07")
 TAP6_THREAD = 0.15        # min full-thread depth (bottoming tap)
 
 # ---------------------------------------------------------------- valve ----
-NIP_LEN = 1.97            # 1/2" 316 hex nipple overall (pipingnow 40HN0600D; BFO 27-P not published)
-NIP_HEX_AF = 0.875        # ASSUMED
-NIP_HEX_L = 0.50          # ASSUMED
+NIP_LEN = 1.125           # 1/2" x 1-1/8" 316/316L CLOSE nipple, sch 40 (BuyFittingsOnline; standard close length).
+                          # 2 x NPT12_ENGAGE = 1.06 <= 1.125, so both threads make up fully (0.065" left between
+                          # the coupling face and the valve port). Replaces the 1.97" hex nipple.
 # U.S. Solid USS2-00069: 4.33 x 2.96 x 2.25 in (bom row 14). Which axis is which
-# is not published: ASSUMED 2.96 = port-to-port (vertical here), 4.33 = body +
-# coil (horizontal, -X), 2.25 = coil diameter / width.
+# is not published: ASSUMED 2.96 = port-to-port (horizontal, radial here), 4.33 =
+# body + coil (vertical: coil UP per U.S. Solid), 2.25 = coil diameter / width.
+# Port centreline ASSUMED at mid-height of the body block, so the coil top is
+# SOL_TOTAL - SOL_BODY_X / 2 = 3.53" above the outlet centre.
 SOL_PORT_L = 2.96
 SOL_TOTAL = 4.33
 SOL_W = 2.25
-SOL_BODY_X = 1.60         # ASSUMED body block depth along the coil axis
+SOL_BODY_X = 1.60         # ASSUMED body block height (along the coil axis)
 SOL_BODY_Y = 1.75         # ASSUMED body block width
 
 # ---------------------------------------------------------- electronics ----
@@ -129,6 +142,7 @@ WAGO415 = (18.6, 29.7, 8.3)           # ASSUMED 221-415 width
 L630R_D, L630R_L = 2.08, 3.56         # Leviton C2623 (Raptor Supplies listing)
 DT6 = (30.94, 18.19, 22.63)           # DT06-6S, TE product page (L, W, H mm)
 CORD_D = 0.45             # ASSUMED 14/3 SJOOW OD
+CORD_BEND_R = 1.80        # ASSUMED element-cord bend radius (4 x OD) where it turns sideways off the L6-30R
 PIGTAIL_D = 0.25          # ASSUMED DT pigtail cable OD
 # Generic nylon cable glands, ASSUMED dims: (thread dia, outside hex circ dia,
 # hex height, dome dia, dome height, inside locknut dia, inside protrusion) mm
@@ -221,12 +235,13 @@ def build(spool_len_in=18.0, insulation=True):
     z_top = z_tci + CAP_T                 # outer face of top cap
     z_in = z_bci + INLET_H
     z_sn = z_bci + SENSOR_H
+    z_out = z_sp1 - OUTLET_BELOW_TOP     # hot outlet centre
 
     # ================================ shell ================================
     spool = ring(SPOOL_OD / 2, SPOOL_ID / 2, L, z_sp0)
     spool += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z_sp0)
     spool += ring(TC3_FLANGE_OD / 2, SPOOL_OD / 2 - 0.01, TC_FLANGE_T, z_sp1 - TC_FLANGE_T)
-    for z, ang in ((z_in, INLET_ANG), (z_sn, SENSOR_ANG)):   # wall holes
+    for z, ang in ((z_in, INLET_ANG), (z_sn, SENSOR_ANG), (z_out, OUTLET_ANG)):   # wall holes
         x, y = polar(SPOOL_OD / 2, ang)
         spool -= Pos(inch(x), inch(y), inch(z)) * radial(Cylinder(inch(WALL_HOLE_D / 2), inch(0.6)), ang)
     spool = tag(spool, f"spool_3in_x{L:g}in_SP-R300-0{int(L):02d}", "lightsteelblue")
@@ -235,7 +250,6 @@ def build(spool_len_in=18.0, insulation=True):
     cap_b -= cyl(FER15_OD / 2, 1, -0.5)
     cap_b = tag(cap_b, "end_cap_bottom_16AMP-R300", "steelblue")
     cap_t = cyl(CAP_FACE_R, CAP_T, z_tci) + ring(TC3_FLANGE_OD / 2, CAP_FACE_R - 0.01, TC_FLANGE_T, z_tci)
-    cap_t -= cyl(WALL_HOLE_D / 2, 1, z_tci - 0.3)
     for sx in (-1, 1):   # cutoff bracket: 2 x #6-32 blind tapped (modelled at the #36 tap drill)
         hx, hy = polar(CO_R, CO_ANG)
         hx += sx * CO_HOLE_CC / 2 * math.cos(math.radians(CO_ANG - 90))
@@ -255,9 +269,7 @@ def build(spool_len_in=18.0, insulation=True):
     fer = tag(fer, "ferrule_1.5in_bottom_cap_14AMP-R150", "lightgray")
     inlet = half_coupling_side(z_in, INLET_ANG, "coupling_cold_inlet_34-P")
     sensor = half_coupling_side(z_sn, SENSOR_ANG, "coupling_sensor_34-P")
-    outlet = ring(HC_OD / 2, NPT12_OD / 2, HC_LEN, z_top)
-    outlet += ring(HC_OD / 2 + HC_FILLET, HC_OD / 2 - 0.01, HC_FILLET, z_top)
-    outlet = tag(outlet, "coupling_top_outlet_34-P", "lightgray")
+    outlet = half_coupling_side(z_out, OUTLET_ANG, "coupling_hot_outlet_34-P")
     ports = [fer, inlet, sensor, outlet]
 
     # ============================== internals ==============================
@@ -310,24 +322,26 @@ def build(spool_len_in=18.0, insulation=True):
     cx, cy = polar(CO_R, CO_ANG)
     cutoff = tag(Pos(inch(cx), inch(cy), inch(z_top)) * Rot(0, 0, CO_ANG - 90) * (br + body),
                  "cutoff_160F_Senasys_432-301A15-617", "orangered")
-    if CO_TRIM_R:   # bracket outer edge filed to an arc so it clears the clamp lip
-        cutoff = tag(cutoff & cyl(CO_TRIM_R, 2, z_top - 0.5), cutoff.label, "orangered")
     safety = [cutoff]
 
     # ================================ valve ================================
-    z_ct = z_top + HC_LEN                  # top of outlet coupling
-    z_hex0 = z_ct - NPT12_ENGAGE + (NIP_LEN - NIP_HEX_L) / 2
-    nip = cyl(NPT12_OD / 2 - 0.002, NIP_LEN, z_ct - NPT12_ENGAGE)
-    nip += Pos(0, 0, inch(z_hex0)) * Cylinder(inch(NIP_HEX_AF / math.sqrt(3)), inch(NIP_HEX_L), align=(C, C, MIN))  # hex as circumscribed cyl
-    nip -= cyl(0.31, NIP_LEN + 1, z_ct - 1)
-    nipple = tag(nip, "hex_nipple_1/2in_27-P", "lightgray")
-    z_sol0 = z_hex0 + NIP_HEX_L
-    sol = Pos(0, 0, inch(z_sol0)) * Box(inch(SOL_BODY_X), inch(SOL_BODY_Y), inch(SOL_PORT_L), align=(C, C, MIN))
-    sol -= cyl(NPT12_OD / 2, z_ct - NPT12_ENGAGE + NIP_LEN - z_sol0, z_sol0)  # inlet thread bore
-    sol -= cyl(NPT12_OD / 2, NPT12_ENGAGE, z_sol0 + SOL_PORT_L - NPT12_ENGAGE)  # outlet thread bore
-    coil_len = SOL_TOTAL - SOL_BODY_X
-    coil = Pos(inch(-SOL_BODY_X / 2), 0, inch(z_sol0 + SOL_PORT_L / 2)) * Rot(0, -90, 0) * Cylinder(
-        inch(SOL_W / 2), inch(coil_len), align=(C, C, MIN))
+    # Built in a local frame (x = radial out along OUTLET_ANG, y = tangential, z = up,
+    # origin on the tube axis at the outlet centre), then turned to OUTLET_ANG.
+    def V(shape):
+        return Pos(0, 0, inch(z_out)) * (Rot(0, 0, OUTLET_ANG) * shape)
+    r_cf = SPOOL_OD / 2 + HC_LEN                      # coupling outer face
+    r_n0 = r_cf - NPT12_ENGAGE                        # nipple inner end
+    r_v0 = r_n0 + NIP_LEN - NPT12_ENGAGE              # valve inlet port face
+    xax = Rot(0, 90, 0)                               # local +Z -> +x (radial)
+    nip = Pos(inch(r_n0), 0, 0) * xax * Cylinder(inch(NPT12_OD / 2 - 0.002), inch(NIP_LEN), align=(C, C, MIN))
+    nip -= Pos(inch(r_n0 - 0.1), 0, 0) * xax * Cylinder(inch(0.31), inch(NIP_LEN + 0.2), align=(C, C, MIN))
+    nipple = tag(V(nip), "close_nipple_1/2in_x_1-1/8in_316", "lightgray")
+    sol = Pos(inch(r_v0), 0, 0) * Box(inch(SOL_PORT_L), inch(SOL_BODY_Y), inch(SOL_BODY_X), align=(MIN, C, C))
+    sol -= Pos(inch(r_v0), 0, 0) * xax * Cylinder(inch(NPT12_OD / 2), inch(r_n0 + NIP_LEN - r_v0), align=(C, C, MIN))
+    sol -= Pos(inch(r_v0 + SOL_PORT_L - NPT12_ENGAGE), 0, 0) * xax * Cylinder(inch(NPT12_OD / 2), inch(NPT12_ENGAGE), align=(C, C, MIN))
+    coil = Pos(inch(r_v0 + SOL_PORT_L / 2), 0, inch(SOL_BODY_X / 2)) * Cylinder(
+        inch(SOL_W / 2), inch(SOL_TOTAL - SOL_BODY_X), align=(C, C, MIN))
+    sol, coil = V(sol), V(coil)
     solenoid = tag(sol + coil, "solenoid_USS2-00069", "dimgray")
     valve = [nipple, solenoid]
 
@@ -407,14 +421,22 @@ def build(spool_len_in=18.0, insulation=True):
 
     gx, gy, gz = to_global(*gland_ends["gland_M20_element_cord"])
     zb = inch(z_r0 - L630R_L)
-    # element cord: drops off the L6-30R, U-bend (~1.8" radius, ASSUMED >= 4x cord OD), up to the gland
-    rb_c = inch(1.8)
-    elec.append(cable([(0, 0, zb - inch(0.03)), (0, 0, zb - inch(0.25)), (0, 0, zb - inch(0.5)),
-                       (gx * 0.15, gy * 0.15, zb - inch(0.5) - rb_c * 0.75),
-                       (gx * 0.5, gy * 0.5, zb - inch(0.5) - rb_c),
-                       (gx * 0.85, gy * 0.85, zb - inch(0.5) - rb_c * 0.75),
-                       (gx, gy, zb - inch(0.5)), (gx, gy, zb), (gx, gy, gz - inch(0.5)), (gx, gy, gz)],
-                      CORD_D, "cord_element_14-3_SJOOW"))
+    # element cord: leaves the L6-30R and turns straight out sideways toward the enclosure
+    # (one 90-deg bend, radius CORD_BEND_R, no extra drop), runs under the gland, turns up into it.
+    R = inch(CORD_BEND_R)
+    dh = math.hypot(gx, gy)
+    ux, uy = gx / dh, gy / dh
+    zs = zb - inch(0.03)
+    # path drawn in the vertical plane through the tank axis and the gland (local x = toward the gland, y = up)
+    cp = Plane(origin=(0, 0, 0), x_dir=(ux, uy, 0), z_dir=(uy, -ux, 0))
+    Rr = min(R, dh / 2)
+    edges = [CenterArc((Rr, zs), Rr, 180, 90),
+             Line((Rr, zs - Rr), (dh - Rr, zs - Rr)) if dh - 2 * Rr > 1e-3 else None,
+             CenterArc((dh - Rr, zs), Rr, 270, 90),
+             Line((dh, zs), (dh, gz))]
+    path = Wire([cp * e for e in edges if e is not None])
+    prof = Plane(origin=(0, 0, zs), z_dir=(0, 0, -1)) * Circle(inch(CORD_D / 2))
+    elec.append(tag(sweep(prof, path), "cord_element_14-3_SJOOW", "black"))
     px, py, pz = to_global(*gland_ends["gland_M20_power_cord"])
     elec.append(cable([(px, py, pz), (px, py, pz - inch(1.0)), (px, py, pz - inch(2.5))], CORD_D,
                       "cord_power_14-3_SJOOW_to_wall_outlet_(stub)"))
@@ -429,7 +451,8 @@ def build(spool_len_in=18.0, insulation=True):
     # ================================ mount ================================
     r_t = SPOOL_OD / 2
     mount = []
-    wz = [z_in + HC_OD / 2 + 0.10 + WCLAMP_W / 2, z_sp1 - 1.5]   # wall clamp centres
+    wz = [z_in + HC_OD / 2 + 0.10 + WCLAMP_W / 2,                 # wall clamp centres: above the inlet,
+          z_out - HC_OD / 2 - HC_FILLET - 0.10 - WCLAMP_W / 2]       # and just below the outlet coupling weld
     for i, zc in enumerate(wz):
         z0 = zc - WCLAMP_W / 2
         cl = ring(r_t + WCLAMP_CUSH + WCLAMP_T, r_t + WCLAMP_CUSH, WCLAMP_W, z0)
@@ -463,7 +486,7 @@ def build(spool_len_in=18.0, insulation=True):
         zf1 = z_jt - CLAMP3_W / 2 - 0.02
         foam = ring(r_t + FOAM_T, r_t, zf1 - zf0, zf0)
         keep = []
-        for z, ang in ((z_in, INLET_ANG), (z_sn, SENSOR_ANG)):   # open collars at the ports
+        for z, ang in ((z_in, INLET_ANG), (z_sn, SENSOR_ANG), (z_out, OUTLET_ANG)):   # open collars at the ports
             keep.append(Pos(0, 0, inch(z)) * radial(Cylinder(inch(HC_OD / 2 + 0.15), inch(6), align=(C, C, MIN)), ang))
         for s in mount:
             bb = s.bounding_box()
@@ -475,16 +498,17 @@ def build(spool_len_in=18.0, insulation=True):
             if k is not None:
                 foam -= k
         foam = tag(foam, "foam_sleeve_0.5in_closed_cell", "lightgreen")
-        # top pad: leaves the outlet weld and the whole cutoff (reset button) exposed
-        pad = cyl(CAP_FACE_R - 0.02, FOAM_T, z_top) - cyl(HC_OD / 2 + HC_FILLET + 0.05, 2, z_top - 0.5)
-        pad -= Pos(inch(cx), inch(cy), inch(z_top)) * Box(inch(CO_BRACKET_L + 0.2), inch(CO_BRACKET_W + 0.3), inch(3))
+        # top pad: leaves the whole cutoff (reset button and tabs) exposed
+        pad = cyl(CAP_FACE_R - 0.02, FOAM_T, z_top)
+        pad -= Pos(inch(cx), inch(cy), inch(z_top)) * Box(inch(CO_BRACKET_L + 2 * CO_TERM_L + 0.2), inch(CO_BRACKET_W + 0.3), inch(3))
         pad = tag(pad, "foam_top_pad_0.5in_closed_cell", "lightgreen")
         layers["insulation"] = [foam, pad]
 
     groups = [Compound(children=v, label=k) for k, v in layers.items()]
     unit = Compound(children=groups, label=f"jimmy_shower_v2_tank_{variant}_{L:g}in")
     info = {"variant": variant, "L": L, "z_top": z_top, "z_tip_above_inner_face": z_tip - z_bci,
-            "sensor_above_tip": SENSOR_H - (z_tip - z_bci)}
+            "sensor_above_tip": SENSOR_H - (z_tip - z_bci), "z_out": z_out, "z_l630r_bottom": z_r0 - L630R_L,
+            "coil_top": z_out + SOL_TOTAL - SOL_BODY_X / 2}
     return unit, layers, info
 
 
@@ -507,7 +531,11 @@ def clash_check(layers, tol_mm3=1.0):
     return hits
 
 
-CLEARANCE_PAIRS = [("cutoff", "coupling_top_outlet"), ("cutoff", "clamp_3in_top"), ("cutoff", "solenoid"),
+CLEARANCE_PAIRS = [("cutoff", "clamp_3in_top"), ("cutoff", "solenoid"),
+                   ("coupling_hot_outlet", "clamp_3in_top"), ("coupling_hot_outlet", "wall_clamp_2_3in"),
+                   ("solenoid", "enclosure_base"), ("solenoid", "thermowell"), ("solenoid", "wall_clamp_2_3in"),
+                   ("close_nipple", "clamp_3in_top"), ("cord_element", "cord_connector_L6-30R"),
+                   ("cord_element", "clamp_1.5in"),
                    ("thermowell", "element"), ("ntc_probe", "element"), ("element", "spool"), ("element", "ferrule"),
                    ("coupling_cold_inlet", "clamp_3in_bottom"), ("coupling_cold_inlet", "wall_clamp_1_3in"),
                    ("coupling_sensor", "enclosure_saddle_block_2"), ("enclosure_base", "spool"),
@@ -545,6 +573,13 @@ if __name__ == "__main__":
     print("envelope in (X x Y x Z):", round(bb.size.X / IN, 2), round(bb.size.Y / IN, 2), round(bb.size.Z / IN, 2),
           "| z range", round(bb.min.Z / IN, 2), round(bb.max.Z / IN, 2),
           "| x", round(bb.min.X / IN, 2), round(bb.max.X / IN, 2), "| y", round(bb.min.Y / IN, 2), round(bb.max.Y / IN, 2))
+    z_top_in = info["z_top"]
+    print("parts above the top cap outer face (z %.3f):" % z_top_in)
+    for k, v in layers.items():
+        for s_ in v:
+            zt = s_.bounding_box().max.Z / IN
+            if zt > z_top_in + 1e-3:
+                print("   %-40s top z %.3f  (+%.3f)" % (s_.label, zt, zt - z_top_in))
     hits = clash_check(layers)
     print("clashes:", len(hits))
     for h in hits[:40]:

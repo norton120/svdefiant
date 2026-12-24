@@ -36,7 +36,7 @@ plt.rcParams.update({"svg.fonttype": "none", "font.family": "DejaVu Sans", "font
 
 IN = tu.IN
 SHEET_W, SHEET_H = 17.0, 11.0          # ANSI B landscape
-DATE, REV = "2026-12-24", "A"
+DATE, REV = "2026-12-24", "B"
 LW_VIS, LW_HID, LW_DIM = 0.9, 0.5, 0.45
 FS_DIM, FS_NOTE, FS_TITLE = 7.5, 7.0, 9.0
 
@@ -47,6 +47,7 @@ SENSOR_FROM_FACE = tu.SENSOR_H - tu.GASKET_T
 HC_FACE_R = tu.SPOOL_OD / 2 + tu.HC_LEN        # coupling outer face from the tube axis (as modelled)
 BORE15 = tu.FER15_OD + 0.005                   # bore for the 1.500" ferrule (+.005/-.000)
 CLAMP_TOP_ABOVE_FACE = tu.CLAMP3_W / 2 - tu.GASKET_T / 2   # 3" clamp edge above the spool face
+OUTLET_BELOW_TOP = tu.OUTLET_BELOW_TOP         # hot outlet centre below the spool's TOP ferrule face
 
 
 def parts(L):
@@ -199,15 +200,17 @@ GENERAL_NOTES = [
     "   grinding debris inside. Dress the wetted side smooth and flush where noted.",
     "5. PASSIVATE all parts after welding and machining (e.g. citric per ASTM A967). Rinse tapped holes and threads.",
     "6. PROTECT THE TRI-CLAMP FERRULE SEALING FACES (gasket faces and grooves) from heat, arc strike and spatter:",
-    "   cover them and heat-sink the ferrule. The spool's cold-inlet coupling is centred only ~1.75\" from the bottom",
-    "   ferrule (coupling edge ~1.1\", weld toe ~1.0\" from the sealing face). Check the face is still flat after welding.",
+    "   cover them and heat-sink the ferrule. The cold-inlet coupling is centred only ~1.75\" from the bottom ferrule",
+    "   (edge ~1.1\", weld toe ~1.0\" from the face). The HOT OUTLET coupling is centred 1.25\" below the TOP ferrule face",
+    "   (edge 0.70\", weld toe ~0.58\" from that face). Heat-sink and cover BOTH ferrules; check both faces are flat after.",
     "7. LEAK TEST: hydrostatic with water to 70 psi (1.5 x ~45 psi house pressure), assembled on its caps, gaskets",
     "   and clamps with the ports plugged. Hold 10 min with no weeps and no pressure drop.",
     "8. 1/2\" NPT threads: protect during welding; chase after welding if distorted.",
     "9. Inches. Unless noted: linear +/-0.03, angles +/-1 deg. Values marked ASSUMED are the CAD model's assumptions;",
     "   measure the real part before cutting and tell the owner if it differs.",
     "QUANTITIES PER VARIANT:  shower unit (18\"): sheets JS2-W1, W2, W3 (1 each).   sink unit (12\"): JS2-W1, W2, W4 (1 each).",
-    "   Per unit: WELD-1/2 (ferrule), WELD-3 (top coupling), WELD-4/5 (spool couplings) = 3 half couplings; 2 tapped holes.",
+    "   Per unit: WELD-1/2 (ferrule into bottom cap); WELD-3/4/5 (cold inlet, sensor, hot outlet on the spool) = 3 half couplings.",
+    "   Top cap JS2-W2: MACHINING ONLY (2 tapped holes), NO welding.",
 ]
 
 
@@ -306,7 +309,9 @@ def sheet_bottom_cap(pp):
              f"1.5\" element clamp (ASSUMED 0.50\" wide) to cap outer face: {gap_clamp15:.2f}\" -> WELD-2 must stay under ~0.12\".\n"
              f"3\" clamp lip on the cap's outer face reaches r {tu.CAP_FACE_R:.2f} (ASSUMED); WELD-2 outer toe at r ~{tu.FER15_OD / 2 + 0.12:.2f} "
              f"-> {tu.CAP_FACE_R - tu.FER15_OD / 2 - 0.12:.2f}\" clear.\n"
-             f"Element (~9\" long) enters through the ferrule bore Ø{tu.FER15_ID:.2f}: keep the bore free of weld drop-through.",
+             f"Element (~9\" long) enters through the ferrule bore Ø{tu.FER15_ID:.2f}: keep the bore free of weld drop-through.\n"
+             f"Element base (blade housing) below its flange: {tu.ELEM_HOUSING_L:.2f}\" ASSUMED - VERIFY ON RECEIPT (sets the L6-30R height;\n"
+             "does not change this weldment).",
              title="CLEARANCES (from the model)")
     return fig
 
@@ -314,103 +319,126 @@ def sheet_bottom_cap(pp):
 # =================================================================== W2 ===
 def sheet_top_cap(pp):
     cap = pick(pp, "end_cap_top")
-    cpl = pick(pp, "coupling_top_outlet")
     z_tci = cap.bounding_box().min.Z / IN
-    wm = shifted(fuse(cap, cpl), -z_tci)            # inside face at z = 0, outer face at z = CAP_T
-    cap0 = shifted(cap, -z_tci)
-    fig = sheet("W2", "TOP CAP WELDMENT — 3\" TC end cap + centre 1/2\" NPT half coupling + 2 x #6-32 blind tapped",
+    cap0 = shifted(cap, -z_tci)                     # inside face at z = 0, outer face at z = CAP_T
+    fig = sheet("W2", "TOP CAP — MACHINING ONLY, NO WELDING — 3\" TC end cap 16AMP-R300 + 2 x #6-32 blind tapped (cutoff)",
                 "1 per unit (shower and sink)", "scale as noted")
     r_flange = tu.TC3_FLANGE_OD / 2
     hx = tu.CO_HOLE_CC / 2
-    hy = tu.CO_R
     # ---- plan from outside
     v = View(fig, 0.6, 3.1, 6.2, 7.2, 0, 0.25, 1.0, "PLAN — OUTER FACE UP")
-    v.shape(wm, "top")
+    v.shape(cap0, "top")
     v.centerline((-2.2, 0), (2.2, 0)); v.centerline((0, -2.2), (0, 2.2))
     for sx in (-1, 1):
-        v.centerline((sx * hx - 0.15, hy), (sx * hx + 0.15, hy)); v.centerline((sx * hx, hy - 0.15), (sx * hx, hy + 0.15))
-    v.hdim(-hx, hx, hy, hy, 2.15, f"{tu.CO_HOLE_CC:.3f} (Senasys 432 bracket)")
-    v.vdim(0, hy, -0.2, hx, -2.2, f"{hy:.3f}")
+        v.centerline((sx * hx, -0.15), (sx * hx, 0.15))
+    v.hdim(-hx, hx, 0, 0, 0.75, f"{tu.CO_HOLE_CC:.3f} (Senasys 432 bracket), centred ±0.005")
     v.hdim(-r_flange, r_flange, 0, 0, -2.25, f"Ø{tu.TC3_FLANGE_OD:.3f} 3\" TC flange (ref)", above=False)
-    v.leader((hx + 0.04, hy + 0.04), (0.9, 1.75),
-             f"2 x #6-32 UNC-2B, BLIND\n#36 (Ø{tu.TAP6_D:.4f}) drill x {tu.TAP6_DEPTH:.2f} deep (full dia)\n"
+    v.leader((hx + 0.04, -0.04), (0.75, -1.0),
+             f"2 x #6-32 UNC-2B, BLIND, on a diameter, symmetric about centre\n#36 (Ø{tu.TAP6_D:.4f}) drill x {tu.TAP6_DEPTH:.2f} deep (full dia)\n"
              f"thread {tu.TAP6_THREAD:.2f} min full, bottoming tap\nDO NOT BREAK THROUGH (>= {tu.CAP_T - tu.TAP6_DEPTH:.2f} floor)")
-    v.leader((tu.HC_OD / 2 * 0.707, -tu.HC_OD / 2 * 0.707), (0.95, -1.25),
-             f"1/2\" NPT half coupling, centred within 0.015\nOD {tu.HC_OD:.2f} (ASSUMED, 34-P OD not published)")
-    v.note(-2.6, -2.7, "Holes sit on a chord parallel to X, offset toward the\n"
-                       "front (+Y). The cap is round: clock it at assembly so the\n"
-                       "cutoff faces the service side. Drill/tap AFTER welding.\n"
+    v.note(-2.6, 2.75, "NO WELDING ON THIS PART. The hot outlet is a side port on the spool (JS2-W3/W4).\n"
+                       "The cutoff bracket sits at the centre; hole line goes parallel to the wall at assembly.\n"
                        f"Hole spacing is the catalogue {tu.CO_HOLE_CC:.3f}\": check the real bracket first.")
-    # ---- section A-A through the coupling
-    half, faces = section_faces(wm)
-    v2 = View(fig, 6.8, 6.0, 5.8, 4.3, 0, 0.55, 2.0, "SECTION A-A (through the axis)")
+    # ---- section A-A through the axis and both holes
+    half, faces = section_faces(cap0)
+    v2 = View(fig, 6.8, 5.0, 5.8, 4.6, 0, 0.12, 2.0, "SECTION A-A (through the axis and both tapped holes)")
     v2.shape(half, "front", hidden=False)
     v2.hatch(faces)
-    v2.centerline((0, -0.15), (0, 1.25))
-    zc = tu.CAP_T
+    v2.centerline((0, -0.15), (0, 0.5))
     for sx in (-1, 1):
-        x = sx * tu.HC_OD / 2
-        v2.weld_bead([(x, zc), (x + sx * tu.HC_FILLET, zc), (x, zc + tu.HC_FILLET)])
-    v2.vdim(0, zc, -1.25, -1.25, -1.3, f"{tu.CAP_T:.3f}")
-    v2.vdim(zc, zc + tu.HC_LEN, tu.HC_OD / 2, tu.HC_OD / 2, 0.95, f"{tu.HC_LEN:.3f}\n(ASSUMED)", left=False)
-    v2.hdim(-tu.HC_OD / 2, tu.HC_OD / 2, zc + tu.HC_LEN, zc + tu.HC_LEN, zc + tu.HC_LEN + 0.15, f"Ø{tu.HC_OD:.2f} (ASSUMED)")
-    v2.hdim(-tu.WALL_HOLE_D / 2, tu.WALL_HOLE_D / 2, 0, 0, -0.22, f"Ø{tu.WALL_HOLE_D:.2f} +.010/-.000 THRU (= 1/2\" pipe ID)", above=False)
-    v2.leader((tu.HC_OD / 2 + 0.05, zc + 0.04), (0.75, -0.45),
-              f"WELD-3  set-on coupling: bevel the coupling end, full-penetration\n"
-              f"      groove + {tu.HC_FILLET:.2f} fillet all round. Fuse the root\n"
-              f"      through to the coupling bore (no crevice on the cap face\n"
-              f"      inside the bore). Back-purge from the inside face.")
-    # ---- section B-B through the tapped holes (cap only)
-    halfb, facesb = section_faces(cap0, plane_y=hy)
-    v3 = View(fig, 6.8, 3.0, 5.8, 2.6, 0, 0.12, 2.0, f"SECTION B-B (through the tapped holes, {hy:.3f} off centre)")
-    v3.shape(halfb, "front", hidden=False)
-    v3.hatch(facesb)
-    for sx in (-1, 1):
-        v3.centerline((sx * hx, -0.1), (sx * hx, 0.4))
-    v3.vdim(tu.CAP_T - tu.TAP6_DEPTH, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, 0.75, f"{tu.TAP6_DEPTH:.2f} drill", left=False)
-    v3.vdim(0, tu.CAP_T - tu.TAP6_DEPTH, -hx - tu.TAP6_D / 2, -hx - tu.TAP6_D / 2, -0.75,
+        v2.centerline((sx * hx, -0.1), (sx * hx, 0.4))
+    v2.vdim(0, tu.CAP_T, -1.25, -1.25, -1.3, f"{tu.CAP_T:.3f}")
+    v2.vdim(tu.CAP_T - tu.TAP6_DEPTH, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, 0.75, f"{tu.TAP6_DEPTH:.2f} drill", left=False)
+    v2.vdim(0, tu.CAP_T - tu.TAP6_DEPTH, -hx - tu.TAP6_D / 2, -hx - tu.TAP6_D / 2, -0.75,
             f"{tu.CAP_T - tu.TAP6_DEPTH:.2f} min floor\n(wetted side)")
-    v3.note(-1.4, -0.12, "Section shows the drill depth; the #6-32 thread is 0.15 min full depth.", fs=6.5)
+    v2.ax.text(0, -0.08, "INSIDE (wetted) FACE - leave as supplied", fontsize=6.5, ha="center", va="top")
+    v2.ax.text(0, tu.CAP_T + 0.06, "OUTER FACE - cutoff seats here (keep flat, no burrs)", fontsize=6.5, ha="center", va="bottom")
     co = pick(pp, "cutoff")
-    box_text(fig, 12.9, 10.3,
-             f"Outlet coupling + {tu.HC_FILLET:.2f} fillet -> keep-out r {tu.HC_OD / 2 + tu.HC_FILLET:.2f}.\n"
-             f"Cutoff bracket inner edge at r {tu.CO_R - tu.CO_BRACKET_W / 2:.2f}: "
-             f"{co.distance_to(cpl) / IN:.3f}\" to the coupling (model).\n"
-             f"3\" clamp lip at r {tu.CAP_FACE_R:.2f} (ASSUMED): bracket filed\n"
-             f"to r {tu.CO_TRIM_R:.2f} -> {co.distance_to(pick(pp, 'clamp_3in_top')) / IN:.3f}\" clear (model).\n"
-             "=> WELD-3 fillet must not exceed 0.12\" leg, and the\n"
-             "coupling OD must be <= 1.10\". MEASURE the coupling\n"
-             "before welding; if it is bigger, stop and tell the owner.\n"
-             f"Thread makeup of the 1/2\" nipple: {tu.NPT12_ENGAGE:.2f} (ASSUMED).",
+    box_text(fig, 6.95, 4.55,
+             f"Cutoff bracket ends at r {tu.CO_BRACKET_L / 2:.3f}; 3\" clamp lip at r {tu.CAP_FACE_R:.2f} (ASSUMED):\n"
+             f"{co.distance_to(pick(pp, 'clamp_3in_top')) / IN:.3f}\" clear in the model. No trim needed (the rev A fit fix is gone).\n"
+             "Deburr the tapped holes; passivate and rinse the threads (note 5).",
              title="CLEARANCES / FIT (from the model)")
     return fig
 
 
 # =============================================================== W3 / W4 ===
+def _port_detail(fig, wm, clamp, zc, top, box, title, weld):
+    """Section through one coupling. Model already turned so the port is at -X (2D right) and the
+    relevant ferrule face is at z = 0 (bottom: part above, top: part below)."""
+    left, bottom, w, h, cy = box
+    sgn = -1 if top else 1                       # direction from the face into the tube
+    z0 = -3.6 if top else -0.4
+    piece = wm & (Pos(0, 0, z0 * IN) * Box(8 * IN, 8 * IN, 4.0 * IN, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    half, faces = section_faces(piece)
+    _, cfaces = section_faces(clamp)
+    v = View(fig, left, bottom, w, h, 1.55, cy, 1.0, title)
+    v.shape(half, "front", hidden=False)
+    v.hatch(faces)
+    for f in cfaces:
+        pth = face_path(f)
+        if pth.vertices[:, 0].mean() > 0:
+            v.ax.add_patch(PathPatch(pth, fc="none", ec="dimgray", lw=0.6, ls=(0, (6, 2, 1, 2))))
+    r = tu.SPOOL_OD / 2
+    v.centerline((0, min(0, sgn * 3.3) - 0.2), (0, max(0, sgn * 3.3) + 0.2))
+    v.centerline((r - 0.4, zc), (HC_FACE_R + 0.25, zc))
+    x_face = HC_FACE_R
+    for sy in (-1, 1):
+        y = zc + sy * tu.HC_OD / 2
+        v.weld_bead([(r, y), (r, y + sy * 0.10), (r + 0.10, y)])
+    ydim = zc + sgn * 1.25
+    v.hdim(0, x_face, ydim, zc + sgn * tu.HC_OD / 2, ydim, f"{HC_FACE_R:.3f} axis to coupling face ({tu.HC_LEN:.3f} above OD crest, ASSUMED)",
+           above=not top)
+    v.vdim(zc - tu.WALL_HOLE_D / 2, zc + tu.WALL_HOLE_D / 2, r - tu.SPOOL_WALL, r - tu.SPOOL_WALL, 1.05,
+           f"Ø{tu.WALL_HOLE_D:.2f} +.010/-.000\nradial hole\nthru wall")
+    face_name = "TOP" if top else "BOTTOM"
+    v.vdim(0, zc, 0.0, 0.0, 0.25, f"{abs(zc):.2f} from {face_name}\nferrule face", left=False)
+    v.vdim(zc - tu.HC_OD / 2, zc + tu.HC_OD / 2, x_face, x_face, x_face + 0.2, f"Ø{tu.HC_OD:.2f}\nOD\n(ASSUMED)", left=False)
+    edge = zc - sgn * tu.HC_OD / 2
+    v.vdim(0, edge, r + 0.05, r + 0.05, r + 0.65, f"{abs(edge):.2f} coupling edge\nto ferrule face", left=False)
+    v.leader((r + 0.04, zc + sgn * (tu.HC_OD / 2 + 0.03)), (1.3, zc + sgn * 0.85),
+             f"{weld}  saddle-cut the coupling to the 3.000 OD\n"
+             "      (gap <= 1/32), bevel, full-penetration groove\n"
+             f"      + {tu.HC_FILLET:.2f} fillet all round. Fuse the root through\n"
+             "      to the bore; back-purge the tube.", ha="right")
+    v.leader((tu.TC3_FLANGE_OD / 2 - 0.05, -sgn * 0.01), (1.2, -sgn * 0.45), f"{face_name} FERRULE SEALING FACE:\nprotect (note 6)", ha="right")
+    v.leader((tu.CLAMP3_OD / 2 - 0.02, -sgn * (CLAMP_TOP_ABOVE_FACE - 0.05)), (3.3, -sgn * 0.45),
+             f"3\" clamp, phantom\n(ASSUMED Ø{tu.CLAMP3_OD:.2f} x {tu.CLAMP3_W:.2f})", ha="center", color="dimgray")
+    v.ax.text(-0.35, sgn * 0.12, "tube axis", fontsize=6.5, ha="right", va="bottom" if top else "top")
+    return v
+
+
 def sheet_spool(pp, L, num):
+    from build123d import Rot
     sp = pick(pp, "spool_3in")
     inl = pick(pp, "coupling_cold_inlet")
     sen = pick(pp, "coupling_sensor")
+    out = pick(pp, "coupling_hot_outlet")
     clamp_b = pick(pp, "clamp_3in_bottom")
-    wm = shifted(fuse(sp, inl, sen), -Z_SP0)
-    clampb0 = shifted(clamp_b, -Z_SP0)
+    clamp_t = pick(pp, "clamp_3in_top")
+    wm = shifted(fuse(sp, inl, sen, out), -Z_SP0)
     variant = "SHOWER" if L >= 15 else "SINK"
     part_no = f"SP-R300-0{int(L):02d}"
-    fig = sheet(num, f"{L:g}\" SPOOL WELDMENT ({variant}) — 3\" TC spool {part_no} + 2 x 1/2\" NPT half couplings",
+    fig = sheet(num, f"{L:g}\" SPOOL WELDMENT ({variant}) — 3\" TC spool {part_no} + 3 x 1/2\" NPT half couplings",
                 f"1 per {variant.lower()} unit", "scale as noted")
     r = tu.SPOOL_OD / 2
-    zi, zs = INLET_FROM_FACE, SENSOR_FROM_FACE
+    zi, zs, zo = INLET_FROM_FACE, SENSOR_FROM_FACE, L - OUTLET_BELOW_TOP
     # ---- elevation from the front (+Y): 2D x = -X, so the inlet (-X) is on the right
     s_el = 0.4 if L > 13 else 0.5
     v = View(fig, 0.6, 2.9, 4.0, 7.7, 0.0, L / 2, s_el, "ELEVATION — from the front (+Y)")
     v.shape(wm, "front")
     v.centerline((0, -0.4), (0, L + 0.4))
-    v.centerline((-0.7, zs), (0.7, zs)); v.centerline((r - 0.2, zi), (HC_FACE_R + 0.3, zi))
-    v.vdim(0, L, -tu.TC3_FLANGE_OD / 2, -tu.TC3_FLANGE_OD / 2, -3.4, f"{L:.2f}\nface to\nface (ref)")
-    v.vdim(0, zs, -tu.TC3_FLANGE_OD / 2, -0.55, -2.2, f"{zs:.2f}\nSENSOR\n±1/32")
-    v.vdim(0, zi, tu.TC3_FLANGE_OD / 2, HC_FACE_R, HC_FACE_R + 0.45, f"{zi:.2f}\nINLET\n±1/32", left=False)
+    # ordinate dimensions from the bottom ferrule face (datum 0)
+    xo = -tu.TC3_FLANGE_OD / 2 - 0.25
+    for z, name in ((0.0, "0.00  DATUM: BOTTOM\nferrule face"), (zi, f"{zi:.2f}  COLD INLET"), (zs, f"{zs:.2f}  SENSOR"),
+                    (zo, f"{zo:.2f}  HOT OUTLET"), (L, f"{L:.2f}  TOP face (ref)")):
+        v.ax.plot([-tu.HC_OD / 2 - 0.1 if 0 < z < L else -tu.TC3_FLANGE_OD / 2, xo - 0.4], [z, z], color="black", lw=LW_DIM)
+        v.ax.text(xo - 0.5, z, name, fontsize=FS_DIM, ha="right", va="center", weight="bold" if 0 < z < L else "normal",
+                  bbox=dict(fc="white", ec="none", pad=0.4))
+    v.ax.text(xo - 0.5, -1.0, "ORDINATE heights from the BOTTOM\nferrule face, ±1/32", fontsize=6.5, ha="right", va="top")
     v.leader((0.3, zs + 0.3), (1.0, zs + 2.5), "SENSOR coupling\n(faces the viewer)")
-    v.leader((HC_FACE_R - 0.2, zi + 0.55), (1.1, zi + 4.0), "COLD INLET\ncoupling")
+    v.leader((0.3, zo - 0.3), (1.0, zo - 2.2), "HOT OUTLET coupling\n(faces the viewer)")
+    v.leader((HC_FACE_R - 0.2, zi + 0.55), (1.1, zi + 3.0), "COLD INLET\ncoupling")
     v.ax.text(0, -0.15, "BOTTOM (datum)", fontsize=6.5, ha="center", va="top", weight="bold")
     v.ax.text(0, L + 0.15, "TOP", fontsize=6.5, ha="center", va="bottom", weight="bold")
     # ---- plan from the top end (+Z): 2D = (X, Y)
@@ -418,10 +446,10 @@ def sheet_spool(pp, L, num):
     v2.shape(wm, "top", hidden=False)
     v2.centerline((-2.7, 0), (2.7, 0)); v2.centerline((0, -2.7), (0, 2.7))
     ax = v2.ax
-    a_s, a_i, a_w = tu.SENSOR_ANG, tu.INLET_ANG, 270.0
+    a_s, a_i, a_o, a_w = tu.SENSOR_ANG, tu.INLET_ANG, tu.OUTLET_ANG, 270.0
     ax.text(1.95, -0.08, "0°\nENCLOSURE\nside (+X)", fontsize=FS_DIM, ha="left", va="top")
     ax.text(0.1, -2.05, "270°  WALL / MOUNT side (-Y)", fontsize=FS_DIM, ha="left", va="top")
-    ax.text(0.65, 2.3, f"{a_s:.0f}°  SENSOR\n(front, +Y)", fontsize=FS_DIM, ha="left", va="center", weight="bold")
+    ax.text(0.65, 2.3, f"{a_s:.0f}°  SENSOR + HOT OUTLET\n(front / room side, +Y)", fontsize=FS_DIM, ha="left", va="center", weight="bold")
     ax.text(-2.0, 0.75, f"{a_i:.0f}°  COLD INLET (-X)", fontsize=FS_DIM, ha="center", va="bottom", weight="bold")
     ax.add_patch(Arc((0, 0), 4.2, 4.2, theta1=a_s, theta2=a_i, lw=LW_DIM))
     ax.text(-1.55, 1.55, f"{a_i - a_s:.0f}°", fontsize=FS_DIM + 1.5, ha="center", va="center", weight="bold",
@@ -430,54 +458,29 @@ def sheet_spool(pp, L, num):
     ax.text(-1.55, -1.55, f"{a_w - a_i:.0f}°", fontsize=FS_DIM + 1.5, ha="center", va="center",
             bbox=dict(fc="white", ec="none", pad=0.5))
     box_text(fig, 4.95, 4.55,
-             "CLOCKING (from the model): angles CCW looking down from the TOP end, 0° = enclosure side.\n"
-             f"Inlet {a_i:.0f}°: {a_w - a_i:.0f}° from the wall side, opposite the enclosure. Sensor {a_s:.0f}°: straight out\n"
-             f"the front, {abs(a_w - a_s):.0f}° from the wall. Sensor-to-inlet {a_i - a_s:.0f}°. The inlet end is the BOTTOM.\n"
+             "CLOCKING (from the model): angles CCW looking down from the TOP end, 0° = enclosure side, 270° = wall.\n"
+             f"Inlet {a_i:.0f}°: {a_w - a_i:.0f}° from the wall side, opposite the enclosure. Sensor {a_s:.0f}° and hot outlet {a_o:.0f}°:\n"
+             f"both straight out the front (room side), {abs(a_w - a_s):.0f}° from the wall, IN LINE with each other. Inlet end = BOTTOM.\n"
              "Coupling axes radial (through the tube axis) within 1°, square to it within 1°.\n"
-             f"Heights from the BOTTOM ferrule face = {tu.INLET_H:.2f} / {tu.SENSOR_H:.2f} above the bottom cap's\n"
-             f"inner face with a {tu.GASKET_T:.2f} compressed gasket (ASSUMED).", fs=6.8)
-    # ---- detail C: section of the lower end through the inlet (XZ plane)
-    lower = wm & (Pos(0, 0, -0.2 * IN) * Box(8 * IN, 8 * IN, 3.6 * IN, align=(Align.CENTER, Align.CENTER, Align.MIN)))
-    half, faces = section_faces(lower)
-    _, cfaces = section_faces(clampb0)
-    s_d = 1.5
-    v3 = View(fig, 10.7, 3.0, 6.0, 7.4, 1.55, 1.45, s_d, "DETAIL C — SECTION through the inlet (XZ plane)")
-    v3.shape(half, "front", hidden=False)
-    v3.hatch(faces)
-    for f in cfaces:
-        pth = face_path(f)
-        if pth.vertices[:, 0].mean() > 0:
-            v3.ax.add_patch(PathPatch(pth, fc="none", ec="dimgray", lw=0.6, ls=(0, (6, 2, 1, 2))))
-    v3.centerline((0, -0.3), (0, 3.6))
-    v3.centerline((r - 0.4, zi), (HC_FACE_R + 0.25, zi))
-    x_face = HC_FACE_R
-    for sy in (-1, 1):
-        y = zi + sy * tu.HC_OD / 2
-        v3.weld_bead([(r, y), (r, y + sy * 0.10), (r + 0.10, y)])
-    v3.hdim(0, x_face, 3.2, zi + tu.HC_OD / 2, 3.35, f"{HC_FACE_R:.3f} axis to coupling face\n({tu.HC_LEN:.3f} above the OD crest, ASSUMED)")
-    v3.vdim(zi - tu.WALL_HOLE_D / 2, zi + tu.WALL_HOLE_D / 2, r - tu.SPOOL_WALL, r - tu.SPOOL_WALL, 1.05,
-            f"Ø{tu.WALL_HOLE_D:.2f} +.010/-.000\nradial hole\nthru wall")
-    v3.vdim(0, zi, 0.0, 0.0, 0.25, f"{zi:.2f}", left=False)
-    v3.vdim(zi - tu.HC_OD / 2, zi + tu.HC_OD / 2, x_face, x_face, x_face + 0.2, f"Ø{tu.HC_OD:.2f}\nOD\n(ASSUMED)", left=False)
-    v3.vdim(0, zi - tu.HC_OD / 2, r + 0.05, r + 0.05, r + 0.65, f"{zi - tu.HC_OD / 2:.2f} coupling edge\nto ferrule face", left=False)
-    v3.leader((r + 0.04, zi + tu.HC_OD / 2 + 0.03), (1.3, 2.75),
-              "WELD-4  saddle-cut the coupling to the 3.000 OD\n"
-              "      (gap <= 1/32), bevel, full-penetration groove\n"
-              "      + 0.12 fillet all round. Fuse the root through\n"
-              "      to the bore; back-purge the tube.\n"
-              "      Sensor coupling identical (WELD-5).", ha="right")
-    v3.leader((tu.TC3_FLANGE_OD / 2 - 0.05, -0.01), (1.2, -0.55), "BOTTOM FERRULE SEALING FACE:\nprotect (note 6)", ha="right")
-    v3.leader((tu.CLAMP3_OD / 2 - 0.02, CLAMP_TOP_ABOVE_FACE - 0.05), (3.1, -0.55),
-              f"3\" clamp, phantom\n(ASSUMED Ø{tu.CLAMP3_OD:.2f} x {tu.CLAMP3_W:.2f})", ha="center", color="dimgray")
-    v3.ax.text(-0.35, -0.12, "tube axis", fontsize=6.5, ha="right", va="top")
-    gap_clamp = inl.distance_to(clamp_b) / IN
-    wc1 = pick(pp, "wall_clamp_1")
-    box_text(fig, 4.95, 3.5,
-             f"Inlet coupling to the 3\" bottom clamp: {gap_clamp:.3f}\" (clamp ASSUMED). Coupling edge to the\n"
-             f"bottom ferrule face {zi - tu.HC_OD / 2:.2f}\", weld toe ~{zi - tu.HC_OD / 2 - 0.12:.2f}\". The spool's own ferrule-to-tube\n"
-             "factory weld is in this zone and its position isn't published: find it first; don't land the\n"
-             f"saddle on it. Inlet coupling to the lower wall clamp {inl.distance_to(wc1) / IN:.2f}\" (assembly). "
-             f"Sensor coupling\ntop edge to the top ferrule face {L - zs - tu.HC_OD / 2:.2f}\".", fs=6.8,
+             f"Inlet/sensor = {tu.INLET_H:.2f} / {tu.SENSOR_H:.2f} above the bottom cap's inner face with a {tu.GASKET_T:.2f} gasket (ASSUMED).\n"
+             f"Hot outlet = {OUTLET_BELOW_TOP:.2f} below the TOP ferrule face (= {zo:.2f} from the bottom face).", fs=6.8)
+    # ---- detail D (top end, outlet) and detail C (bottom end, inlet)
+    rot = Rot(0, 0, 180 - tu.OUTLET_ANG)              # turn the outlet to -X so it lands on the right
+    wmT = shifted(rot * wm, -L)
+    _port_detail(fig, wmT, shifted(rot * clamp_t, -(Z_SP0 + L)), -OUTLET_BELOW_TOP, True,
+                 (10.7, 6.85, 6.0, 3.75, -1.45), "DETAIL D — SECTION through the HOT OUTLET (top end)", "WELD-5")
+    _port_detail(fig, wm, shifted(clamp_b, -Z_SP0), zi, False,
+                 (10.7, 2.75, 6.0, 3.8, 1.25), "DETAIL C — SECTION through the COLD INLET (bottom end)",
+                 "WELD-3")
+    gap_cb = inl.distance_to(clamp_b) / IN
+    gap_ct = out.distance_to(clamp_t) / IN
+    wc1, wc2 = pick(pp, "wall_clamp_1"), pick(pp, "wall_clamp_2")
+    box_text(fig, 4.95, 3.45,
+             f"Inlet coupling to the 3\" bottom clamp {gap_cb:.3f}\"; hot outlet coupling to the 3\" top clamp {gap_ct:.3f}\" (clamps ASSUMED).\n"
+             f"Outlet edge {OUTLET_BELOW_TOP - tu.HC_OD / 2:.2f}\" / weld toe ~{OUTLET_BELOW_TOP - tu.HC_OD / 2 - tu.HC_FILLET:.2f}\" below the top face. "
+             "The spool's own ferrule-to-tube factory welds\nare in these zones and their position isn't published: find them first; don't land a saddle on one.\n"
+             f"Sensor coupling (WELD-4) is identical to the inlet. Wall clamps (assembly): {inl.distance_to(wc1) / IN:.2f}\" above the inlet, "
+             f"{out.distance_to(wc2) / IN:.2f}\" below the outlet.", fs=6.8,
              title="CLEARANCES (from the model)")
     return fig
 
