@@ -38,11 +38,11 @@ def draw(d):
     arrow((2.75, 5.5), (10.5, 5.5), "cold supply, 1/2\"\nNO check valve, NO heat trap", loc="top")
     # tank
     tank = box((14, 9), 7, 12, "")
-    text((10.8, 14.4), "TANK  3\" 316 tri-clamp spool\ndrawn: 18\" shower (≈1.9 L), VERTICAL", FS)
+    text((10.8, 14.4), "TANK  3\" tri-clamp stack, bought parts, NO welding\ndrawn: shower (≈1.95 L), VERTICAL", FS)
     text((11.0, 12.2), "hot layer (stratified)", FS - 1, color="firebrick")
-    text((11.0, 9.3), "RT1 NTC in thermowell\nside port 8.5\" up", FS - 1)
-    text((11.0, 7.2), "E1 1650 W element,\n~9\", up from the bottom cap\n(1.5\" TC ferrule)", FS - 1, color="darkgoldenrod")
-    text((11.0, 5.0), "cold inlet: 1/2\" NPT side port\n1.75\" up, no dip tube", FS - 1, color="steelblue")
+    text((11.0, 9.3), "RT1 NTC in thermowell\nport spool 2, 8.6\" up", FS - 1)
+    text((11.0, 7.2), "E1 1650 W element,\n~9\", up from the bottom cap\n(stock 3\"x1.5\" cap reducer)", FS - 1, color="darkgoldenrod")
+    text((11.0, 5.0), "cold inlet: port spool 1\n1.7\" up, no dip tube", FS - 1, color="steelblue")
     text((11.0, 3.6), "bottom cap (no ports besides element)", FS - 2, color="gray")
     d.add(elm.Line(color="darkgoldenrod", lw=3).at((16.3, 3.0)).to((16.3, 7.9)))
     # outlet stack
@@ -50,7 +50,7 @@ def draw(d):
     d.add(elm.Line(color="orangered", lw=3).at((13.2, 15.0)).to((14.8, 15.0)))
     text((14.6, 13.7), "hot outlet\nside port", FS - 2, color="firebrick")
     d.add(elm.Dot(color="firebrick").at((17.5, 13.8)))
-    arrow((17.5, 13.8), (21.0, 13.8), "1/2\" NPT side coupling\n1.25\" below top ferrule\n+ 1/2\" close nipple", loc="bottom")
+    arrow((17.5, 13.8), (21.0, 13.8), "port spool 3 (1/2\" FNPT)\n1.38\" below top face\n+ 1/2\" close nipple", loc="bottom")
     box((24.5, 13.8), 7, 2.4, "SOL1  U.S. Solid USS2-00069\n12 VDC NC, 0 bar min, Cv 4.8\nflow horizontal, coil UP")
     arrow((24.5, 15.0), (24.5, 17.4), "very short run", loc="bottom")
     box((21.0, 20.0), 5.0, 2.0, "Sink: fixed spigot")
@@ -59,21 +59,19 @@ def draw(d):
     d.add(elm.Line(lw=1.6).at((21.0, 18.2)).to((28.0, 18.2)))
     arrow((21.0, 18.2), (21.0, 19.0)); arrow((28.0, 18.2), (28.0, 19.0))
     text((24.9, 18.6), "one or the other per unit", FS - 2, color="gray")
-    # sink variant (rev C): same circuit, horizontal layout
+    # sink variant (rev D): same circuit, horizontal layout
     text((18.8, 6.8),
-         "SINK VARIANT — 12\" spool (≈1.27 L) lying HORIZONTAL along the wall\n"
-         "Same parts and the same circuit; only the layout differs:\n"
+         "SINK VARIANT — ≈11.6\" stack (≈1.23 L) lying HORIZONTAL along the wall\n"
+         "Same circuit, bought parts only (no welding); the layout differs:\n"
          "• tank MIXED, not stratified (2.87\" of height to layer in)\n"
-         "• E1 in the element-end cap, 0.55\" BELOW the axis (offset ferrule)\n"
-         "• cold inlet: horizontal port 0.75\" below the axis, 1.69\" from the\n"
-         "   element-end ferrule face, pointing at the room\n"
-         "• RT1 at element height, 5.50\" from the element end\n"
-         "• hot outlet: horizontal port 0.75\" ABOVE the axis, 1.25\" from the\n"
-         "   far end → 2 × 1/2\" street elbow (down, then back along the tube)\n"
-         "   → close nipple → SOL1 (flow horizontal, coil UP)\n"
-         "• S1 on the far end cap, 0.75\" above centre\n"
-         "• air: the outlet bore top is 0.37\" below the crown, so up to\n"
-         "   ≈100 mL of air can sit along the top; extra leaves with bursts", FS - 1, color="dimgray")
+         "• E1 in a stock ECCENTRIC 3\"x1.5\" cap reducer, offset DOWN\n"
+         "• cold inlet: port spool 1, 30° below horizontal, toward the room\n"
+         "• RT1: port spool 2, horizontal, 4.2\" from the element end\n"
+         "• hot outlet: the same eccentric cap at the far end, offset UP\n"
+         "   → 1.5\" TC x 1/2\" FNPT adapter → 2 × street elbow (down, then\n"
+         "   toward the room) → close nipple → SOL1 (flow horizontal, coil UP)\n"
+         "• S1 on the element-end cap, 0.75\" above centre\n"
+         "• air: only above the high outlet bore, ≈25 mL", FS - 1, color="dimgray")
     # expansion path (dashed, reverse)
     arrow((10.5, 4.6), (2.75, 4.6), "thermal expansion back-feeds to the accumulator\n≈1.2 % (60→125 °F) ≈ 24 mL per 2 L", color="royalblue", ls="--", loc="bottom")
     # notes

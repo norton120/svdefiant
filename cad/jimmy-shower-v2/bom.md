@@ -1,64 +1,59 @@
 # Jimmy Shower V2: tank unit and control box BOM
 
-Researched 2026-12-24; **rev B** the same day (triggers wire to the control box; the tank has one DT 6-pin connector and no air switch); **rev C** the same day (height re-layout: hot outlet moved to a spool side port, plain top cap carrying only the cutoff, close nipple replaces the hex nipple); **rev C sink** the same day (the 12" sink unit lies HORIZONTAL: offset element ferrule, three offset horizontal couplings cut from forged full couplings, two street elbows to the solenoid). The spec is wiki page **Jimmy-Shower-V2**. Prices and stock were read from the vendor pages on that date. Shipping and the welding labour are not included.
+Researched 2026-12-24. Rev B and C (the same day) moved the triggers to the control box, re-laid out the heights and laid the sink horizontal. **Rev D** (the same day) removes **all welding**: the tank is built only from bought tri-clamp parts. 304 stainless is accepted for the tank parts. The spec is wiki page **Jimmy-Shower-V2**. Prices and stock were read from the vendor pages on that date. Shipping is not included.
 
-## 1. Port layout check (bottom cap)
+## 1. Tank build, rev D: bought parts, no welding
 
-Real dimensions used:
-- 3" TC end cap (Glacier 16AMP-R300): flange 3.583", tube 3.000", **0.250" thick**.
-- Spool bore: 3.000" − 2×0.065" wall = **2.870"**.
-- 1.5" TC ferrule (Glacier 14AMP-R150): 1.500" OD, 1.988" flange, 1.126" (28.6 mm) long.
-- The element goes in through the ferrule bore, about 1.37" (BrewHardware states the element is fitted through a 1.5" TC port).
+The tank is a stack of tri-clamp parts. A 3" clamp and gasket join each pair.
+- **Port spool:** a 3" spool section, 70 mm (2.76") long, with a 1/2" FNPT port that comes welded on from the factory (Oakstills, 304). The port points straight at the tube centre. You can turn it to any angle before tightening its clamps.
+- **Plain spool:** a 3" spool section with no ports.
+- **Cap reducer:** a 3" end cap with a 1.5" tri-clamp port built in. The element clamps onto that port. On the sink it is the **eccentric** version, with the 1.5" port off-centre.
 
-**Concentric 1.5" port:** the ring of cap face left between the ferrule OD and the spool bore is (2.870 − 1.500)/2 = **0.685"** wide.
-- A 1/2" NPT male thread alone is **0.840"** across (ASME B1.20.1), so no 1/2" port fits.
-- A 1/4" NPT thread (0.540") fits in that width, but it can't be tapped into a 0.25" cap: its effective thread length is 0.40".
-- Directly below that ring sit the 1.5" clamp (Glacier 13MHM-G150 envelope: 3.5" × 3.75") and the L6-30R cord end.
+The only machining left is two #6-32 blind-tapped holes for the cutoff bracket. On the shower they go in the plain top cap; on the sink they go in the element-end cap, 0.75" above centre.
 
-**Offset port (Glacier B3155MP-G300-150-OFFSET, 304, offset not published):**
-- The element limits the offset to 0.685" at most, because the 1.5" tube has to stay inside the 2.87" bore.
-- At that offset, the strip between the far edge of the 1.988" ferrule flange and the bore is 1.13" wide, before the clamp ring overhang is taken off. The clamp envelope is about 0.75" per side wider than the flange, so a port over 0.84" still doesn't fit.
+**Shower (vertical), bottom to top:**
 
-**Verdict: the cold inlet won't fit on the bottom cap. It goes in a side port just above the bottom cap.**
-- That side port, and the sensor port, are 316 1/2" NPT half-couplings TIG-welded to the spool. No off-the-shelf 3" spool has side ports.
+| Part | Length | Port (from the first section's bottom face) |
+|---|---|---|
+| Concentric cap reducer + element | 1.375" to the 1.5" face | |
+| Port spool 1: cold inlet, facing −X | 2.76" | 1.38" |
+| Plain 3" × 4" | 4" | |
+| Port spool 2: sensor, facing the room | 2.76" | 8.25" (8.56" above the cap's outer face; 0.75" above the element tip) |
+| Plain 3" × 6" | 6" | |
+| Port spool 3: hot outlet, facing the room | 2.76" | 17.13" (1.38" below the top face) |
+| Plain 3" cap with the cutoff | | |
 
-Resulting layout (heights measured from the inside face of the bottom cap):
-- **Element:** concentric, tip at about 9.0 − 1.126 − 0.25 ≈ **7.6"**.
-- **Cold inlet:** side coupling centred about **1.75"** up, clear of the spool ferrule and the 0.65"-wide 3" clamp. The flow enters horizontally and hits the element sheath 0.7" away. At 2 GPM it moves at about 2 ft/s through the 0.62" bore. No separate baffle part is listed.
-- **Temp sensor:** side coupling at about **8.5"**, just above the element tip.
-  - On the 18" spool that is 47% of the height, not the lower third. The lower third (below 6") is beside the element.
-  - On the 12" spool it is at 71% of the height.
-- **Over-temp cutoff (Senasys 432, surface-mount bracket):** at the **centre** of the top cap's flat outer face (rev C). The top cap is a plain 3" cap with nothing else on it.
-  - Bracket (Senasys 432 catalogue, "432 Series Bracket Options"): mounting holes **0.937" (23.80 mm)** apart, hole radius 0.075" (Ø0.150", clears #6), end radius 0.156", bracket width **0.687" (17.45 mm)**, disc body Ø0.625". Overall envelope ≈ 1.25" × 0.687".
-  - Centred, the bracket ends reach r 0.625", well inside the 3" clamp lip at r ≈ 1.45" (0.79" clear in the model). The rev A/B bracket-trim fit fix is no longer needed.
-  - Fasteners: two blind-tapped #6-32 holes in the 0.25" cap, ±0.469" either side of centre, hole line parallel to the wall.
-  - Terminals: the **90° bent 1/4" QC** variant (−A15) keeps it low (≈0.61" above the cap in the model).
-- **Hot outlet (rev C):** a 1/2" half-coupling welded to the **side of the spool, centred 1.25" below the top ferrule face**, pointing at the room/fixture side (90°, +Y) → 1/2" × 1-1/8" 316 **close nipple** → solenoid inlet. The valve body lies horizontal beside the tank.
-  - Height set by the clamp and the sealing face: coupling edge 0.70" below the face (0.40" clear of the 3" clamp lip), fillet toe 0.58" below it.
-  - Close nipple: 2 × 0.53" thread makeup (assumed) = 1.06" ≤ 1.125", so both threads make up fully. It's 0.85" shorter than the 1.97" hex nipple.
-  - **Solenoid coil orientation:** U.S. Solid's product page for this valve says: "install it horizontally with the coil facing vertically upward. Avoid vertical or backward coil orientation." The coil therefore stands upright. Its top is ≈3.53" above the outlet centre (assumed: port at mid-height of a 1.60" body), so **≈1.97" above the top cap's outer face**. That makes it the tallest part of the unit, above the cutoff at ≈0.61".
-  - Air trapped above the port: about 1.0" × 6.47 in² ≈ 106 mL at fill, compressed to about 26 mL at 45 psi.
+- Tank 18.51" between the section faces (18" spool before), ≈1.96 L.
+- 6 clamp joints (2 before).
+- Height to the bottom of the L6-30R: 27.6" (26.98" before).
+- Wall clamps sit on the plain sections, because a port spool is too short to take a clamp beside its port.
+- The enclosure moved up to the 6" section (bottom at z 10.25"), so its saddles miss the clamp rings.
 
-Welding work, per unit (quote from a local TIG shop, not priced):
-- (a) Bore the bottom cap and weld in the 1.5" ferrule.
-- (b) Weld three 1/2" couplings onto the spool: cold inlet, sensor and hot outlet.
-- (c) Top cap: **no welding**. Machining only: two #6-32 blind-tapped holes for the cutoff.
+**Sink (horizontal), element end first:**
 
-### Sink unit (12", HORIZONTAL, rev C)
+| Part | Length | Port (from the element-end face) |
+|---|---|---|
+| Eccentric cap reducer, 1.5" port DOWN + element; cutoff on the upper half of its face | 1.375" | |
+| Port spool 1: cold inlet, 30° below horizontal, toward the room | 2.76" | 1.38" |
+| Port spool 2: sensor, horizontal, toward the room | 2.76" | 4.19" |
+| Plain 3" × 6" | 6" | |
+| Eccentric cap reducer, 1.5" port UP = hot outlet | 1.375" | |
+| 1.5" TC × 1/2" FNPT adapter → street elbow down → street elbow toward the room → close nipple → solenoid | | |
 
-The sink tube lies along the wall (wiki spec: "Sink: 3" × 12" spool, mounted HORIZONTALLY"). Same parts as the shower except the spool, the three couplings (row 4b) and two street elbows (row 5b). Weld sheets JS2-W4/W5/W6.
-- **Element:** the 1.5" ferrule is bored **0.550" below the cap centre** (geometric max 0.685"). The outside fillet (3/32" max) sets the limit: its toe at r 1.394" stays 0.056" inside the 3" clamp lip (r 1.45", assumed). The inside flush bead edge is at r 1.335", 0.100" inside the 3" gasket ID. The element is clocked with its loop plane vertical, so the lower leg is 0.31" above the tube bottom.
-- **Couplings:** all three have **horizontal axes pointing at the room, offset from the tube centreline** (not radial):
-  - cold inlet 0.75" below the axis, 1.69" from the element-end ferrule face;
-  - sensor 0.55" below (element height), 5.50";
-  - hot outlet 0.75" above, 10.75" (1.25" from the far face).
-- **Why offset:** a 6 o'clock inlet or a 12 o'clock outlet points the coupling and its fitting up or down. That adds about 1.8–2" of height each.
-- **Coupling blanks:** the deep side of an offset saddle is 1.64" (inlet, outlet) or 1.84" (sensor). That is longer than a 0.875" half coupling, so each is cut from a 1.88" forged full coupling (row 4b).
-- **Hot outlet → solenoid:** coupling → street elbow turned down → street elbow turned back along the tube → close nipple → solenoid. Flow is horizontal and the coil is UP (U.S. Solid). The solenoid's 4.33" body and coil sits 0.11" below the clamp rings and its coil top is 2.07" above the axis.
-- **Air:** the outlet bore top is 0.37" below the tube crown, so up to ≈98 mL can sit along the top: ≈24 mL when first filled and compressed, more as heating releases dissolved air. Anything beyond that leaves with bursts. The far-cap cutoff is centred 0.75" above the axis so its disc stays below that air.
-- **Thermowell:** with the coupling face 2.85" out, the fixed 2" thermowell stops 0.16" in front of the element legs (0.28" to the modelled legs).
-- **Enclosure:** the same Hammond box and gland drilling, hung lid-down in front of the element stack from an HDPE hanger (top plate, two arms, wall plate; custom, unpriced). It replaces the saddle blocks and worm clamps.
-- Welding per sink unit: (a) offset bore in the element-end cap + ferrule; (b) three offset couplings; (c) far-end cap machining only (two #6-32 holes, 0.75" above centre).
+- **Why the outlet is in the far cap:** a port spool's port points at the tube centre. On a horizontal tube, a port facing the room sits at mid-height, and ≈35% of the tank's cross-section would fill with air above it. A port facing up, with its elbow, adds about 2" of height. The high eccentric outlet does neither: only ≈25 mL of air can sit above its bore (≈98 mL in rev C).
+- **Length:** the outlet train beyond the far end makes the rigid unit **24.0" long** (19.98" in rev C), and 27.1" including the element cord loop.
+- **Height:** 4.56" (4.41" before). The solenoid now hangs a little lower below the axis.
+- **Clamp joints:** 4 (2 before).
+- **Tank:** 11.63" between the section faces, ≈1.23 L (≈1.27 L before).
+- **Element:** the loop plane is now horizontal (legs side by side). The radial thermowell reaches the tube centre, so it passes 0.32" above the legs.
+- **Wall clamps:** both on the 6" section.
+
+**Assumed, to check on the real parts (the model is drawn with generous values):**
+- the port spool's port: centred, bung OD 1.10", face 2.50" from the axis, and a port hole of about 0.62";
+- the eccentric cap's offset: 0.60" (not published; the geometric maximum is 0.685") and its depth: 1.375" (taken from the concentric part);
+- the cap face thickness 0.25" (needed for the #6-32 holes).
+
+None of these can cause a fit problem that needs rework. A different offset or port projection only moves parts by fractions of an inch.
 
 ## 2. Bill of materials (per unit)
 
@@ -66,18 +61,19 @@ The sink tube lies along the wall (wiki spec: "Sink: 3" × 12" spool, mounted HO
 
 | # | Part | Part no. | Vendor | Price | Stock (2026-12-24) | Key dims / ratings | Source |
 |---|---|---|---|---|---|---|---|
-| 1a | Spool 3"×18", 316 (shower) | SP-R300-018 | Glacier Tanks | $113.29 | 7 | 2.87" ID, 0.065" wall, 3A | https://www.glaciertanks.com/fittings/stainless-steel-316-fittings/tri-clamp-fittings/spools.html |
-| 1b | Spool 3"×12", 316 (sink) | SP-R300-012 | Glacier Tanks | $85.47 | 3 | same | same |
-| 2 | End cap 3" TC, 316 ×2 (bottom / element end: element ferrule, offset 0.55" on the sink; top / far end: plain, cutoff only) | 16AMP-R300 | Glacier Tanks | 2 × $23.58 | **3** (one shower plus one sink unit needs 4) | 3.583" flange, 0.25" thick | https://www.glaciertanks.com/tri-clamp-ss316-fittings-end-caps-16amp-r300.html |
-| 3 | Weld ferrule 1.5" TC, 316 (welded into bottom cap) | 14AMP-R150 | Glacier Tanks | $8.83 | 52 | 1.5" OD, 1.988" flange, 28.6 mm long | https://www.glaciertanks.com/fittings/stainless-steel-316-fittings.html |
-| 4a | **Shower:** half coupling 1/2" FNPT, 316 cast 150# ×3, all on the spool (cold inlet, sensor, hot outlet) | 34-P | BuyFittingsOnline | 3 × $4.09 | "Available" ($40 order minimum) | 300 psi @ 72 °F, CF8M | https://www.buyfittingsonline.com/pipe-fittings-stainless-steel-1-2-in-half-coupling-316-ss-threaded-npt-34-p/ |
-| 4b | **Sink:** full coupling 1/2" FNPT, 316/316L class 3000 forged ×3, each saddle-cut to an OFFSET horizontal coupling (cold inlet, sensor, hot outlet) | K3FC0.5SS | Pipe Fittings Direct | 3 × $10.06 | 1,896 in stock | ASME B16.11: 1.88" long, 1.12" OD | https://www.pipefittingsdirect.com/12inchnpt316stainlesssteelclass3000fullcouplings |
-| 5 | Close nipple 1/2" MNPT × 1-1/8", 316/316L sch 40 welded (hot outlet → solenoid; replaces the 27-P hex nipple, rev C) | 27-6P1-1/8 | BuyFittingsOnline | $3.75 | listed (category page, 2026-12-24) | 1.125" long, fully threaded; standard welded sch 40 316 nipples are rated about 150 psi WOG | https://www.buyfittingsonline.com/stainless-steel-pipe-nipples-close-316-ss-npt-schedule-40-1-2-in-x-1-1-8-in-27-6p1-1-8/ |
-| 5b | **Sink:** street elbow 90° 1/2" NPT, 316 cast class 150 ×2 (hot outlet: down, then along the tube to the solenoid) | K90ESS.5SS | Pipe Fittings Direct | 2 × $10.42 | 741 in stock | MSS SP-114; centre to female end 1.12", to male end 1.62" | https://pipefittingsdirect.com/1-2-inch-NPT-threaded-90-deg-316-Stainless-Steel-street-elbow |
-| 6 | Clamp 3" single hinge, 316 ×2 | 13MHM-R300 | Glacier Tanks | 2 × $23.70 | 127 | 0.65" wide. Glacier gives no pressure rating. A heavy single-pin 3" (13MHHM) is rated 350 psi @ 70 °F / 195 psi @ 250 °F (Steel & O'Brien). | https://www.glaciertanks.com/tri-clamp-ss316-fittings-single-hinge-pressure-clamps-13mhm-r300.html |
-| 7 | Clamp 1.5" single pin, heavy duty, **316** (element), wing nut | VARMHUS 1.5" SS316 (ASIN B0BSLFSRNQ) | Amazon | $9.99 | "In Stock" | For 50.5 mm (1.988") ferrule flange. No pressure rating published; the 13MHHM 1.5" equivalent is rated 500/300 psi. | https://www.amazon.com/dp/B0BSLFSRNQ |
-| 8 | Gasket 3" TC, platinum-cured silicone, FDA ×2 | 40RXPX-300-FDA | Glacier Tanks | 2 × $2.60 | 281 | FDA | https://www.glaciertanks.com/fittings/tri-clamp-fittings-gaskets/gaskets-screens/silicone-gaskets.html |
-| 9 | Gasket 1.5" TC, platinum-cured silicone, FDA | 40RXPX-150-FDA | Glacier Tanks | $1.75 | 2,143 | FDA | same |
+| 1 | **Port spool** 3" TC × 70 mm with 1/2" FNPT port, 304 (shower ×3, sink ×2). Comes with a thermometer that isn't used. | Oakstills, ASIN B0GYRHGJH9 | Amazon | $38.80 each | Buyable; **delivery Feb 21–23** | 70 mm long (listing); port projection not published | https://www.amazon.com/dp/B0GYRHGJH9 |
+| 1b | Plain spool 3" × 4", 304 (shower) | SP-G300-004 | Glacier Tanks | $45.04 | **0 in stock** | 3.000" OD, 0.065" wall, 3.583" flange | https://www.glaciertanks.com/tri-clamp-spools-sp-g300-004.html |
+| 1c | Plain spool 3" × 6", 316 (shower and sink) | SP-R300-006 | Glacier Tanks | $66.11 | 12 | same | https://www.glaciertanks.com/tri-clamp-fittings-1-12-inch-spools-sp-r300-006.html |
+| 2a | **Shower:** concentric cap reducer 3" × 1.5" TC, 304 (element end) | TCCAPRED30X15 | Brewers Hardware | $22.00 | not shown | overall length 1.375", bore 1.375" | https://www.brewershardware.com/Tri-Clover-Compatible-3-X-1_5-Cap-Style-Reducer.html |
+| 2b | **Shower:** plain end cap 3" TC, 316 (top: cutoff only, two #6-32 holes) | 16AMP-R300 | Glacier Tanks | $23.58 | 3 | 3.583" flange, 0.25" thick | https://www.glaciertanks.com/tri-clamp-ss316-fittings-end-caps-16amp-r300.html |
+| 2c | **Sink:** eccentric cap reducer 3" × 1.5" TC offset, 304 ×2 (element end, port DOWN + cutoff holes; far end, port UP = hot outlet) | B3155MP-G300-150-OFFSET | Glacier Tanks | 2 × $41.99 | 18 | offset and length not published | https://www.glaciertanks.com/tri-clamp-fittings-end-eccentric-cap-reducers-b3155mp-g300-150.html |
+| 3 | **Sink:** adapter 1.5" TC × 1/2" FNPT, 304 (on the far cap's port) | 22MP-1.5X.50-304 | sanitaryfittings.us | price not read | not read | 1.625" overall length | https://sanitaryfittings.us/product/female-npt-x-clamp-adapters |
+| 5 | Close nipple 1/2" MNPT × 1-1/8", 316/316L sch 40 welded (hot outlet → solenoid) | 27-6P1-1/8 | BuyFittingsOnline | $3.75 | listed (category page, 2026-12-24) | 1.125" long, fully threaded; standard welded sch 40 316 nipples are rated about 150 psi WOG | https://www.buyfittingsonline.com/stainless-steel-pipe-nipples-close-316-ss-npt-schedule-40-1-2-in-x-1-1-8-in-27-6p1-1-8/ |
+| 5b | **Sink:** street elbow 90° 1/2" NPT, 316 cast class 150 ×2 (far outlet: down, then toward the room) | K90ESS.5SS | Pipe Fittings Direct | 2 × $10.42 | 741 in stock | MSS SP-114; centre to female end 1.12", to male end 1.62" | https://pipefittingsdirect.com/1-2-inch-NPT-threaded-90-deg-316-Stainless-Steel-street-elbow |
+| 6 | Clamp 3" single hinge, 316 (shower ×6, sink ×4) | 13MHM-R300 | Glacier Tanks | $23.70 each | 127 | 0.65" wide. Glacier gives no pressure rating. A heavy single-pin 3" (13MHHM) is rated 350 psi @ 70 °F / 195 psi @ 250 °F (Steel & O'Brien). | https://www.glaciertanks.com/tri-clamp-ss316-fittings-single-hinge-pressure-clamps-13mhm-r300.html |
+| 7 | Clamp 1.5" single pin, heavy duty, **316**, wing nut (element; sink ×2, the second on the outlet adapter) | VARMHUS 1.5" SS316 (ASIN B0BSLFSRNQ) | Amazon | $9.99 | "In Stock" | For 50.5 mm (1.988") ferrule flange. No pressure rating published; the 13MHHM 1.5" equivalent is rated 500/300 psi. | https://www.amazon.com/dp/B0BSLFSRNQ |
+| 8 | Gasket 3" TC, platinum-cured silicone, FDA (shower ×6, sink ×4) | 40RXPX-300-FDA | Glacier Tanks | $2.60 each | 281 | FDA | https://www.glaciertanks.com/fittings/tri-clamp-fittings-gaskets/gaskets-screens/silicone-gaskets.html |
+| 9 | Gasket 1.5" TC, platinum-cured silicone, FDA (sink ×2) | 40RXPX-150-FDA | Glacier Tanks | $1.75 each | 2,143 | FDA | same |
 
 The FDA EPDM alternatives are 40MPFE-150-FDA ($1.30, 281 in stock) and 40MPFE-300-FDA ($3.05, **out of stock**). Their rated range is −30 to 300 °F.
 
@@ -185,23 +181,21 @@ The shower's air button, air line and air switch form a **stand-alone unit under
 
 ## 3. Cost per unit (tank unit)
 
-Shipping and welding are excluded. Shared tank parts (rows 2–21, without 4a/4b/5b) come to **$339.27**. Both variants have the identical tank enclosure. They differ in the spool, the couplings (4a vs 4b) and the sink's street elbows (5b).
+Shipping is excluded. There is **no welding to pay for**; the only shop work is two tapped holes. The parts common to both variants come to **$230.68**: one 1.5" clamp and gasket, the close nipple, and rows 10–21.
 
-| Variant | Tank unit | + control box (§4, $55.34) | + trigger | **Total** |
-|---|---|---|---|---|
-| **Shower** (3"×18" spool) | **$464.83** | $520.17 | + TVM111A stand-alone trigger (T1) $21.95 | **$542.12** |
-| **Sink** (3"×12" spool, horizontal) | **$475.76** | $531.10 | + foot switch (not chosen, unpriced) | **$531.10 + foot switch** |
+| Variant | Tank-specific parts | Tank unit | + control box (§4, $55.34) | + trigger | **Total** |
+|---|---|---|---|---|---|
+| **Shower** | 3 port spools $116.40, 4" + 6" spools $111.15, cap reducer $22.00, top cap $23.58, 6 clamps $142.20, 6 gaskets $15.60 = $430.93 | **$661.61** | $716.95 | + T1 $21.95 | **$738.90** |
+| **Sink** | 2 port spools $77.60, 6" spool $66.11, 2 eccentric caps $83.98, 4 clamps $94.80, 4 gaskets $10.40, second 1.5" clamp + gasket $11.74, 2 street elbows $20.84, adapter (price not read) = $365.47 + adapter | **$596.15 + adapter** | $651.49 + adapter | + foot switch | **$651.49 + adapter + foot switch** |
 
-How the rev B totals were reached from rev A ($366.82 shared):
-- Removed the DT06-4S set (rows 19–21, $4.94) and the DT06-2S/DT04-2P trigger sets (rows 25–30, $4.67): −$9.61.
-- Added the DT06-6S set (rows 19–21, $7.09): → $364.30.
-- The TVM111A ($21.95) moved out of the tank unit into the stand-alone shower trigger (T1).
-- The control box went from $48.74 to $55.34 (see §4).
-- (rev C) Row 5: the $16.51 hex nipple became a $3.75 close nipple (−$12.76) → shared $351.54. Row 4 stays at 3 couplings: the top-cap coupling is gone and the hot outlet coupling moved to the spool.
-- (rev C sink, horizontal) Row 4 split: the shower keeps 3 × 34-P ($12.27, now 4a); the sink takes 3 × K3FC0.5SS ($30.18, 4b) and adds 2 × K90ESS.5SS street elbows ($20.84, 5b). Shared → $339.27; shower $113.29 + $339.27 + $12.27 = **$464.83** (unchanged); sink $85.47 + $339.27 + $30.18 + $20.84 = **$475.76** (was $437.01, +$38.75).
+Rev C was $464.83 (shower) and $475.76 (sink) **before welding**, which was never quoted.
+- Rev D adds about $197 (shower) and $120 (sink) in parts, mostly the extra 3" clamps at $23.70 each and the port spools. In exchange there is no welding at all.
+- 304 clamps would cut the cost, since 304 is now accepted. They aren't priced here.
+- Removed: the weld ferrule (row 3), the half and full couplings (rows 4a/4b) and the 18" and 12" spools (rows 1a/1b). One of the two plain caps also went.
 
 Still unpriced:
-- **Welding:** the four TIG operations in §1 (ferrule into the bottom cap, three spool couplings) plus the top-cap tapping need a local shop quote. The sink's are the same count, but with an offset bore and three offset saddles.
+- **Cutoff holes:** two #6-32 blind-tapped holes per unit (shop or drill press).
+- **Sink outlet adapter** (row 3): price not read.
 - **Sink foot switch:** not chosen.
 - **Wire and cable:** the tank wiring, the 6-core 18 AWG control cable and the 2-wire trigger run (lengths depend on the install).
 - **Shower trigger mounting** under the tub floor.
