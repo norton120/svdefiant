@@ -1,7 +1,7 @@
 # Jimmy Shower V2 — session handoff (2026-12-24, rev E)
 
 **Spec (authoritative):** wiki page `Jimmy-Shower-V2`
-**Files:** this dir, branch `jimmy-shower-v2-cad`, PR #143 (not merged)
+**Files:** this dir, on `main` (PR #143 merged 2026-12-25)
 **Writable clone:** /data/workspace/repos/sv · **CAD env:** `source /data/workspace/cad/env.sh`, then `bash model/build_all.sh`
 
 ## State
