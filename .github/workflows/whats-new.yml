@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   actions: write
+  id-token: write
 
 jobs:
   whatsnew:
@@ -119,13 +120,27 @@ jobs:
             echo "DIFFEOF"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Fetch GitHub OIDC token
+        if: |
+          (github.event_name == 'push' && steps.ctx_push.outputs.no_changes != 'true')
+          || (github.event_name == 'gollum' && steps.ctx_wiki.outputs.no_changes != 'true')
+        run: |
+          set -euo pipefail
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -er .value > "$RUNNER_TEMP/gha-jwt"
+
       - name: Classify
         id: classify
         if: |
           (github.event_name == 'push' && steps.ctx_push.outputs.no_changes != 'true')
           || (github.event_name == 'gollum' && steps.ctx_wiki.outputs.no_changes != 'true')
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/gha-jwt
           SOURCE: ${{ github.event_name == 'gollum' && 'wiki' || 'content' }}
           CANDIDATE_URLS: ${{ github.event_name == 'gollum' && steps.ctx_wiki.outputs.candidate_urls || steps.ctx_push.outputs.candidate_urls }}
           DIFF_TEXT: ${{ github.event_name == 'gollum' && steps.ctx_wiki.outputs.diff_text || steps.ctx_push.outputs.diff_text }}

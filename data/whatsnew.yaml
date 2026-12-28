@@ -158,3 +158,8 @@ entries:
     url: "/planner/"
     summary: "Updated the planner with our upcoming destinations and what's on deck for the boat."
     source: "content"
+  - date: "2026-12-26"
+    title: "Stuck"
+    url: "/blog/southern-purgatory/"
+    summary: "The quick stop in Charleston becomes a holiday in purgatory."
+    source: "blog"

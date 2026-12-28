@@ -9,8 +9,8 @@ Reads context from env:
 
 On a significant change, writes a YAML fragment to ENTRY_FILE (one entry, suitable
 for appending to data/whatsnew.yaml's `entries:` list) and prints `significant=true`
-to GITHUB_OUTPUT. On any other outcome (insignificant, parse failure, API error)
-prints `significant=false` and writes nothing.
+to GITHUB_OUTPUT. On any other outcome (insignificant, unusable model output)
+prints `significant=false` and writes nothing. An API error fails the run.
 """
 import json
 import os
@@ -141,9 +141,8 @@ def main() -> None:
     try:
         decision = classify(source, candidate_urls, diff_text)
     except Exception as exc:
-        print(f"classification failed: {exc}", file=sys.stderr)
-        emit_output(False, f"api error: {exc}")
-        return
+        print(f"::error::classification failed: {exc}")
+        sys.exit(1)
 
     print("decision:", json.dumps(decision, indent=2))
     if not decision.get("significant"):
