@@ -2,7 +2,8 @@
 
     python weld/weld_drawings.py      (run from cad/jimmy-shower-v2/)
 
-Produces, in weld/ (rev E, 2026-12-24: the ONLY welds are plain radial 1/2" half couplings on a
+Produces, in weld/ (rev F, 2026-12-29: welder review - forged couplings, fillet welds, tight saddles,
+drill depth to the point; rev E, 2026-12-24: the ONLY welds are plain radial 1/2" half couplings on a
 stock spool; both end caps are bought, the element-end one with its 1.5" port built in):
     JS2-W1_spool_18in.svg    18" spool (shower, VERTICAL) + 3 radial half couplings
     JS2-W2_top_cap.svg       shower top cap: MACHINING ONLY, 2 x #6-32 blind tapped at the centre
@@ -38,7 +39,7 @@ plt.rcParams.update({"svg.fonttype": "none", "font.family": "DejaVu Sans", "font
 
 IN = tu.IN
 SHEET_W, SHEET_H = 17.0, 11.0          # ANSI B landscape
-DATE, REV = "2026-12-24", "E"
+DATE, REV = "2026-12-29", "F"
 LW_VIS, LW_HID, LW_DIM = 0.9, 0.5, 0.45
 FS_DIM, FS_NOTE, FS_TITLE = 7.5, 7.0, 9.0
 
@@ -198,23 +199,33 @@ class View:
 
 
 GENERAL_NOTES = [
-    "GENERAL NOTES (all sheets)",
-    "1. MATERIAL: spools 316 (Glacier SP-R300-018 / -012); couplings 1/2\" NPT 150# cast half couplings, CF8M (= 316).",
-    "2. PROCESS: GTAW (TIG). Filler ER316L.",
-    "3. ARGON BACK-PURGE every coupling weld (the water side must not be exposed to air while hot). No sugaring.",
-    "4. Full penetration at the root, smooth interior, no crevices, no undercut. NO spatter or grinding debris inside.",
+    # one entry per note; wrapped into two columns at render time
+    "1. MATERIAL: spools 316 (Glacier SP-R300-018 / -012, 0.065\" wall). Couplings: 1/2\" NPT class 3000 FORGED half "
+    "couplings, 316/316L, ASTM A182 / ASME B16.11 (BuyFittingsOnline 3034-P).",
+    "2. PREP BEFORE WELDING (machining): drill the radial wall holes; saddle-cut each coupling to the 3.000 OD, fit-up "
+    "gap <= .010\". First FIND THE SPOOL'S FACTORY FERRULE-TO-TUBE WELDS: if a fitting would land on one, move that "
+    "fitting along the axis, AWAY from the end, until its weld toe clears the factory bead by >= 1/8\" (same clocking), "
+    "and tell the owner the new position.",
+    "3. PROCESS: GTAW (TIG), filler ER316L. ARGON BACK-PURGE every coupling weld (water side not exposed to air while "
+    "hot; no sugaring).",
+    "4. WELD: 0.12\" fillet all round, fused into both parts, from the OUTSIDE only. No bevel, groove or full "
+    "penetration; do not weld through the tube wall. No undercut. NO spatter or grinding debris inside.",
     "5. PASSIVATE after welding and machining (e.g. citric per ASTM A967). Rinse tapped holes and threads.",
-    "6. PROTECT THE TRI-CLAMP FERRULE SEALING FACES on both spool ends (gasket faces and grooves) from heat, arc strike",
-    "   and spatter: cover them and heat-sink the ferrules. Couplings nearest an end: centred 1.69\" from the bottom /",
-    "   element-end face (weld toe ~1.0\" from it) and, shower only, 1.25\" from the TOP face (toe ~0.57\"). Check both faces are flat after.",
-    "7. LEAK TEST: hydrostatic with water to 70 psi (1.5 x ~45 psi house pressure), assembled on its caps, gaskets",
-    "   and clamps with the ports plugged. Hold 10 min with no weeps and no pressure drop.",
-    "8. 1/2\" NPT threads: protect during welding; chase after welding if distorted.",
-    "9. Inches. Unless noted: linear +/-1/32, angles +/-2 deg. Values marked ASSUMED are the CAD model's assumptions;",
-    "   measure the real part and tell the owner if it differs. Nothing here is a tight fit.",
-    "QUANTITIES PER VARIANT (1 each):  shower (18\", VERTICAL): JS2-W1, W2.   sink (12\", HORIZONTAL): JS2-W3, W4.",
-    "   WELDS: shower 3 couplings (cold inlet, sensor, hot outlet); sink 2 couplings (cold inlet, sensor; its hot outlet is the",
-    "   bought far-end cap). The caps are bought parts: NO welding on any cap; W2 and W4 are drilling and tapping only.",
+    "6. PROTECT THE TRI-CLAMP FERRULE SEALING FACES on both spool ends from heat, arc strike and spatter: cover them and "
+    "heat-sink the ferrules. Nearest couplings: centred 1.69\" from the bottom / element-end face (weld toe ~1.0\") "
+    "and, shower only, 1.25\" from the TOP face (toe ~0.57\"). Check both faces are flat after.",
+    "7. 1/2\" NPT threads: protect during welding; chase after welding if distorted.",
+    "8. Inches. Unless noted: linear +/-1/32, angles +/-2 deg; coupling axes radial and square to the tube within 2 deg. "
+    "Values marked ASSUMED are the CAD model's: measure the real part and tell the owner if it differs.",
+    "9. LEAK TEST (by the OWNER on the finished unit, not in the welding scope): water to 70 psi (1.5 x ~45 psi house "
+    "pressure) on its caps, gaskets and clamps, ports plugged; 10 min, no weeps, no pressure drop.",
+    "10. PRESSURE: no relief valve, by design. The cold inlet has no check valve and stays open to the house fresh-water "
+    "accumulator (bladder tank), which takes the heat expansion (~45 mL even at 160 F), so the tank sees only house "
+    "pressure (pump cut-off ~45 psi). A runaway heater is stopped by a 160 F manual-reset cutoff on the cap, wired in "
+    "series with the element.",
+    "QTY PER VARIANT (1 each): shower (18\", VERTICAL): JS2-W1, W2. Sink (12\", HORIZONTAL): JS2-W3, W4. WELDS: shower 3 "
+    "couplings (cold inlet, sensor, hot outlet); sink 2 (cold inlet, sensor; its hot outlet is the bought far-end cap). "
+    "NO welding on any cap: W2 and W4 are drilling and tapping only.",
 ]
 
 
@@ -228,7 +239,7 @@ def sheet(num, part, qty, scale_note):
                                  fill=False, lw=1.0))
     rows = [("", "S/V Defiant — Jimmy Shower V2", 12, "bold"),
             ("PART", part, 8.5, "bold"),
-            ("MATERIAL", "316 spool + CF8M couplings, filler ER316L (caps: as bought)", 8, "normal"),
+            ("MATERIAL", "316 spool + forged 316/316L couplings, filler ER316L (caps: as bought)", 8, "normal"),
             ("QTY", qty, 8, "normal"),
             ("DWG", f"JS2-{num}    REV {REV}    DATE {DATE}    UNITS: inches    {scale_note}", 8, "normal"),
             ("SOURCE", "cad/jimmy-shower-v2/weld/weld_drawings.py from model/tank_unit.py (svdefiant)", 6.5, "normal")]
@@ -245,8 +256,19 @@ def sheet(num, part, qty, scale_note):
         fig.text((x0 + (0.95 if k else w / 2)) / SHEET_W, yy / SHEET_H, v, fontsize=fs, weight=wt, va="center",
                  ha="left" if k else "center")
     # general notes (bottom left)
-    fig.text(0.5 / SHEET_W, 2.55 / SHEET_H, "\n".join(GENERAL_NOTES), fontsize=FS_NOTE, va="top", ha="left",
-             family="DejaVu Sans", linespacing=1.17)
+    lines = []
+    for n in GENERAL_NOTES:
+        lines.append(textwrap.wrap(n, 84, subsequent_indent="    "))
+    total = sum(len(l) for l in lines)
+    cols, acc = [[], []], 0
+    for l in lines:                                   # split at a note boundary near half
+        cols[0 if acc + len(l) / 2 <= total / 2 else 1].extend(l)
+        acc += len(l)
+    fig.text(0.5 / SHEET_W, 2.6 / SHEET_H, "GENERAL NOTES (all sheets)", fontsize=FS_NOTE, va="top", ha="left",
+             weight="bold")
+    for i, col in enumerate(cols):
+        fig.text((0.5 + i * 4.75) / SHEET_W, 2.45 / SHEET_H, "\n".join(col), fontsize=6.3, va="top", ha="left",
+                 family="DejaVu Sans", linespacing=1.12)
     return fig
 
 
@@ -274,8 +296,9 @@ def sheet_top_cap(pp):
     v.hdim(-hx, hx, 0, 0, 0.75, f"{tu.CO_HOLE_CC:.3f} (Senasys 432 bracket), centred ±0.005")
     v.hdim(-r_flange, r_flange, 0, 0, -2.25, f"Ø{tu.TC3_FLANGE_OD:.3f} 3\" TC flange (ref)", above=False)
     v.leader((hx + 0.04, -0.04), (0.75, -1.0),
-             f"2 x #6-32 UNC-2B, BLIND, on a diameter, symmetric about centre\n#36 (Ø{tu.TAP6_D:.4f}) drill x {tu.TAP6_DEPTH:.2f} deep (full dia)\n"
-             f"thread {tu.TAP6_THREAD:.2f} min full, bottoming tap\nDO NOT BREAK THROUGH (>= {tu.CAP_T - tu.TAP6_DEPTH:.2f} floor)")
+             f"2 x #6-32 UNC-2B, BLIND, on a diameter, symmetric about centre\n#36 (Ø{tu.TAP6_D:.4f}) drill {tu.TAP6_TIP:.2f} MAX TO THE DRILL POINT\n"
+             f"({tu.TAP6_DEPTH:.3f} full dia); thread {tu.TAP6_THREAD:.2f} min full, bottoming tap\n"
+             f"DO NOT BREAK THROUGH (>= {tu.CAP_T - tu.TAP6_TIP:.2f} floor under the point)")
     v.note(-2.6, 2.75, "NO WELDING ON THIS PART. The hot outlet is a side port on the spool (JS2-W1).\n"
                        "The cutoff bracket sits at the centre; hole line goes parallel to the wall at assembly.\n"
                        f"Hole spacing is the catalogue {tu.CO_HOLE_CC:.3f}\": check the real bracket first.")
@@ -288,9 +311,9 @@ def sheet_top_cap(pp):
     for sx in (-1, 1):
         v2.centerline((sx * hx, -0.1), (sx * hx, 0.4))
     v2.vdim(0, tu.CAP_T, -1.25, -1.25, -1.3, f"{tu.CAP_T:.3f}")
-    v2.vdim(tu.CAP_T - tu.TAP6_DEPTH, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, 0.75, f"{tu.TAP6_DEPTH:.2f} drill", left=False)
-    v2.vdim(0, tu.CAP_T - tu.TAP6_DEPTH, -hx - tu.TAP6_D / 2, -hx - tu.TAP6_D / 2, -0.75,
-            f"{tu.CAP_T - tu.TAP6_DEPTH:.2f} min floor\n(wetted side)")
+    v2.vdim(tu.CAP_T - tu.TAP6_TIP, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, 0.75, f"{tu.TAP6_TIP:.2f} max to point", left=False)
+    v2.vdim(0, tu.CAP_T - tu.TAP6_TIP, -hx - tu.TAP6_D / 2, -hx - tu.TAP6_D / 2, -0.75,
+            f"{tu.CAP_T - tu.TAP6_TIP:.2f} min floor\n(wetted side)")
     v2.ax.text(0, -0.08, "INSIDE (wetted) FACE - leave as supplied", fontsize=6.5, ha="center", va="top")
     v2.ax.text(0, tu.CAP_T + 0.06, "OUTER FACE - cutoff seats here (keep flat, no burrs)", fontsize=6.5, ha="center", va="bottom")
     co = pick(pp, "cutoff")
@@ -327,20 +350,20 @@ def _port_detail(fig, wm, clamp, zc, top, box, title, weld):
         y = zc + sy * tu.HC_OD / 2
         v.weld_bead([(r, y), (r, y + sy * 0.10), (r + 0.10, y)])
     ydim = zc + sgn * 1.25
-    v.hdim(0, x_face, ydim, zc + sgn * tu.HC_OD / 2, ydim, f"{HC_FACE_R:.3f} axis to coupling face ({tu.HC_LEN:.3f} above OD crest, ASSUMED)",
+    v.hdim(0, x_face, ydim, zc + sgn * tu.HC_OD / 2, ydim, f"{HC_FACE_R:.3f} axis to coupling face ({tu.HC_LEN:.3f} above OD crest, saddled)",
            above=not top)
     v.vdim(zc - tu.WALL_HOLE_D / 2, zc + tu.WALL_HOLE_D / 2, r - tu.SPOOL_WALL, r - tu.SPOOL_WALL, 1.05,
            f"Ø{tu.WALL_HOLE_D:.2f} +.010/-.000\nradial hole\nthru wall")
     face_name = "TOP" if top else "BOTTOM"
     v.vdim(0, zc, 0.0, 0.0, 0.25, f"{abs(zc):.2f} from {face_name}\nferrule face", left=False)
-    v.vdim(zc - tu.HC_OD / 2, zc + tu.HC_OD / 2, x_face, x_face, x_face + 0.2, f"Ø{tu.HC_OD:.2f}\nOD\n(ASSUMED)", left=False)
+    v.vdim(zc - tu.HC_OD / 2, zc + tu.HC_OD / 2, x_face, x_face, x_face + 0.2, f"Ø{tu.HC_OD:.2f}\nOD\n(B16.11)", left=False)
     edge = zc - sgn * tu.HC_OD / 2
     v.vdim(0, edge, r + 0.05, r + 0.05, r + 0.65, f"{abs(edge):.2f} coupling edge\nto ferrule face", left=False)
     v.leader((r + 0.04, zc + sgn * (tu.HC_OD / 2 + 0.03)), (1.3, zc + sgn * 0.85),
-             f"{weld}  saddle-cut the coupling to the 3.000 OD\n"
-             "      (gap <= 1/32), bevel, full-penetration groove\n"
-             f"      + {tu.HC_FILLET:.2f} fillet all round. Fuse the root through\n"
-             "      to the bore; back-purge the tube.", ha="right")
+             f"{weld}  coupling saddle-cut to the 3.000 OD\n"
+             f"      (fit-up gap <= {tu.SADDLE_GAP:.3f}, note 2). {tu.HC_FILLET:.2f} fillet\n"
+             "      all round from the outside (note 4);\n"
+             "      back-purge the tube.", ha="right")
     v.leader((tu.TC3_FLANGE_OD / 2 - 0.05, -sgn * 0.01), (1.2, -sgn * 0.45), f"{face_name} FERRULE SEALING FACE:\nprotect (note 6)", ha="right")
     v.leader((tu.CLAMP3_OD / 2 - 0.02, -sgn * (CLAMP_TOP_ABOVE_FACE - 0.05)), (3.3, -sgn * 0.45),
              f"3\" clamp, phantom\n(ASSUMED Ø{tu.CLAMP3_OD:.2f} x {tu.CLAMP3_W:.2f})", ha="center", color="dimgray")
@@ -401,7 +424,7 @@ def sheet_spool(pp, L, num):
              "CLOCKING (from the model): angles CCW looking down from the TOP end, 0° = enclosure side, 270° = wall.\n"
              f"Inlet {a_i:.0f}°: {a_w - a_i:.0f}° from the wall side, opposite the enclosure. Sensor {a_s:.0f}° and hot outlet {a_o:.0f}°:\n"
              f"both straight out the front (room side), {abs(a_w - a_s):.0f}° from the wall, IN LINE with each other. Inlet end = BOTTOM.\n"
-             "Coupling axes radial (through the tube axis) within 1°, square to it within 1°.\n"
+             "Coupling axes radial (through the tube axis) within 2°, square to it within 2°.\n"
              f"Inlet/sensor = {tu.INLET_H:.2f} / {tu.SENSOR_H:.2f} above the bottom cap's inner face with a {tu.GASKET_T:.2f} gasket (ASSUMED).\n"
              f"Hot outlet = {OUTLET_BELOW_TOP:.2f} below the TOP ferrule face (= {zo:.2f} from the bottom face).", fs=6.8)
     # ---- detail D (top end, outlet) and detail C (bottom end, inlet)
@@ -418,7 +441,7 @@ def sheet_spool(pp, L, num):
     box_text(fig, 4.95, 3.45,
              f"Inlet coupling to the 3\" bottom clamp {gap_cb:.3f}\"; hot outlet coupling to the 3\" top clamp {gap_ct:.3f}\" (clamps ASSUMED).\n"
              f"Outlet edge {OUTLET_BELOW_TOP - tu.HC_OD / 2:.2f}\" / weld toe ~{OUTLET_BELOW_TOP - tu.HC_OD / 2 - tu.HC_FILLET:.2f}\" below the top face. "
-             "The spool's own ferrule-to-tube factory welds\nare in these zones and their position isn't published: find them first; don't land a saddle on one.\n"
+             "The spool's own ferrule-to-tube factory welds\nare in these zones and their position isn't published: find them first (note 2).\n"
              f"Sensor coupling (WELD-2) is identical to the inlet. Wall clamps (assembly): {inl.distance_to(wc1) / IN:.2f}\" above the inlet, "
              f"{out.distance_to(wc2) / IN:.2f}\" below the outlet.", fs=6.8,
              title="CLEARANCES (from the model)")
@@ -476,9 +499,9 @@ def _radial_detail(fig, wm_sp, x_c, polar, box, title, weld, label):
         v.ax.add_patch(Arc((0, 0), 2.2, 2.2, theta1=-math.degrees(dn), theta2=0, lw=LW_DIM))
         v.ax.text(1.2, -0.25, f"{math.degrees(dn):.0f}° below\nhorizontal", fontsize=6.5, ha="left", va="top")
     fx, fz = HC_FACE_R * ux, HC_FACE_R * uz
-    v.leader((fx, fz), (2.0, 1.25 if dn < 0.3 else 0.9), f"coupling face {HC_FACE_R:.3f} from the\ntube axis ({tu.HC_LEN:.3f} above the OD crest, ASSUMED)", fs=6.3)
-    v.ax.text(-1.6, -1.65, f"{label}\n{weld}: saddle-cut to the 3.000 OD (gap <= 1/32), bevel,\n"
-              f"full-penetration groove + {tu.HC_FILLET:.2f} fillet all round.\n"
+    v.leader((fx, fz), (2.0, 1.25 if dn < 0.3 else 0.9), f"coupling face {HC_FACE_R:.3f} from the\ntube axis ({tu.HC_LEN:.3f} above the OD crest, saddled)", fs=6.3)
+    v.ax.text(-1.6, -1.65, f"{label}\n{weld}: saddle-cut to the 3.000 OD (fit-up gap <= {tu.SADDLE_GAP:.3f}),\n"
+              f"{tu.HC_FILLET:.2f} fillet all round from the outside (note 4).\n"
               f"Ø{tu.WALL_HOLE_D:.2f} +.010 radial hole thru the wall, on the coupling axis.",
               fontsize=6.3, ha="left", va="top")
     v.ax.text(-0.05, 0.08, "tube\naxis", fontsize=6, ha="right", va="bottom")
@@ -524,7 +547,7 @@ def sheet_spool_sink(pp, L=12.0, num="W3"):
     _up_label(ax, -2.3, 1.2)
     box_text(fig, 12.2, 6.45,
              "Both coupling axes RADIAL (through the tube axis)\n"
-             "within 1 deg, square to the tube axis within 1 deg.\n"
+             "within 2 deg, square to the tube axis within 2 deg.\n"
              f"Sensor: horizontal, pointing at the room.\n"
              f"Cold inlet: {_below_horiz(tu.H_IN_ANG):.0f} deg below horizontal, toward the room\n"
              f"(= {180 - tu.H_IN_ANG:.0f} deg from straight UP).\n"
@@ -543,7 +566,7 @@ def sheet_spool_sink(pp, L=12.0, num="W3"):
     box_text(fig, 12.2, 4.35,
              f"Inlet coupling to the element-end 3\" clamp:\n{inl.distance_to(cl_e) / IN:.2f}\" (clamp ASSUMED). Inlet coupling edge\n"
              f"{pi - tu.HC_OD / 2:.2f}\" from the element face (weld toe ~{pi - tu.HC_OD / 2 - tu.HC_FILLET:.2f}).\n"
-             "Find the spool's factory ferrule welds first;\ndon't land a saddle on one.\n"
+             "Find the spool's factory ferrule welds first;\nif one is under a fitting, see note 2.\n"
              f"The fixed 2\" thermowell reaches the tube axis and\npasses {tw_gap:.2f}\" above the element legs (the element\n"
              "sits low in the bought eccentric cap).", fs=6.5,
              title="CLEARANCES (from the model)")
@@ -575,15 +598,16 @@ def sheet_sink_element_cap(pp):
     v.vdim(0, h, -0.05, -hx, -0.2, f"{h:.3f} ±.010\nhole line\nABOVE centre")
     v.hdim(-r_flange, r_flange, 0, 0, -2.25, f"Ø{tu.TC3_FLANGE_OD:.3f} 3\" TC flange (ref)", above=False)
     v.leader((hx + 0.04, h - 0.04), (0.65, 1.75),
-             f"2 x #6-32 UNC-2B, BLIND, hole line HORIZONTAL (installed)\n#36 (Ø{tu.TAP6_D:.4f}) drill x {tu.TAP6_DEPTH:.2f} deep (full dia)\n"
-             f"thread {tu.TAP6_THREAD:.2f} min full, bottoming tap\nDO NOT BREAK THROUGH (>= {tu.CAP_T - tu.TAP6_DEPTH:.2f} floor)")
+             f"2 x #6-32 UNC-2B, BLIND, hole line HORIZONTAL (installed)\n#36 (Ø{tu.TAP6_D:.4f}) drill {tu.TAP6_TIP:.2f} MAX TO THE DRILL POINT\n"
+             f"({tu.TAP6_DEPTH:.3f} full dia); thread {tu.TAP6_THREAD:.2f} min full, bottoming tap\n"
+             f"DO NOT BREAK THROUGH (>= {tu.CAP_T - tu.TAP6_TIP:.2f} floor under the point)")
     v.leader((0.0, -e - tu.FER15_OD / 2 + 0.05), (0.9, -1.6),
              f"built-in 1.5\" TC port (bought), offset ~{e:.2f} LOW (ASSUMED).\nThe element clamps here. Do not touch.", fs=6.5)
     _up_label(v.ax, -2.05, 1.2)
     v.note(-2.6, 2.95, "NO WELDING ON THIS PART. Datum = the 3\" TC flange OD (cap centre).\n"
                        "Clock the cap with its 1.5\" port straight DOWN; the holes go in the flat face ABOVE it.\n"
                        f"Hole spacing is the catalogue {tu.CO_HOLE_CC:.3f}\": check the real bracket first.\n"
-                       f"Cap face thickness {tu.CAP_T:.2f}\" ASSUMED: measure first; keep >= 0.07\" floor.")
+                       f"Cap face thickness {tu.CAP_T:.2f}\" ASSUMED: measure first; keep >= {tu.CAP_T - tu.TAP6_TIP:.2f}\" floor under the drill point.")
     # ---- section B-B: horizontal plane through both holes (parallel to the axis)
     capS = Rot(0, 0, -90) * cap0                      # holes -> y = -h
     half, faces = section_faces(capS, plane_y=-h)
@@ -594,9 +618,9 @@ def sheet_sink_element_cap(pp):
         v2.centerline((sx * hx, -0.1), (sx * hx, 0.4))
     xe = math.sqrt((tu.TC3_FLANGE_OD / 2) ** 2 - h * h)
     v2.vdim(0, tu.CAP_T, -xe, -xe, -xe - 0.15, f"{tu.CAP_T:.3f} (ASSUMED)")
-    v2.vdim(tu.CAP_T - tu.TAP6_DEPTH, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, xe + 0.15, f"{tu.TAP6_DEPTH:.2f} drill", left=False)
-    v2.vdim(0, tu.CAP_T - tu.TAP6_DEPTH, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, xe + 0.15,
-            f"{tu.CAP_T - tu.TAP6_DEPTH:.2f} min floor (wetted side)", left=False)
+    v2.vdim(tu.CAP_T - tu.TAP6_TIP, tu.CAP_T, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, xe + 0.15, f"{tu.TAP6_TIP:.2f} max to point", left=False)
+    v2.vdim(0, tu.CAP_T - tu.TAP6_TIP, hx + tu.TAP6_D / 2, hx + tu.TAP6_D / 2, xe + 0.15,
+            f"{tu.CAP_T - tu.TAP6_TIP:.2f} min floor (wetted side)", left=False)
     v2.ax.text(0, -0.08, "INSIDE (wetted) FACE - leave as supplied", fontsize=6.5, ha="center", va="top")
     v2.ax.text(0, tu.CAP_T + 0.06, "OUTER FACE - cutoff seats here (keep flat, no burrs)", fontsize=6.5, ha="center", va="bottom")
     co = pick(pp, "cutoff")

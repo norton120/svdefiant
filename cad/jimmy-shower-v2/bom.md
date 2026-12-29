@@ -31,7 +31,7 @@ Each tank is one stock 3" spool between two bought end caps. A 3" clamp and gask
 **Assumed, to check on the real parts (generous values, none of them tight):**
 - the eccentric cap's offset (0.60") and depth (1.375");
 - the cap face thickness (0.25", needed for the #6-32 holes);
-- the half coupling's OD (1.10") and length (0.875").
+- the half coupling's OD (1.10") and length (0.945", forged 3034-P; 0.84" above the tube crest once saddle-cut).
 
 ## 2. Bill of materials (per unit)
 
@@ -41,7 +41,7 @@ Each tank is one stock 3" spool between two bought end caps. A 3" clamp and gask
 |---|---|---|---|---|---|---|---|
 | 1a | Spool 3"×18", 316 (shower; 3 couplings welded on, JS2-W1) | SP-R300-018 | Glacier Tanks | $113.29 | 7 | 2.87" ID, 0.065" wall, 3A | https://www.glaciertanks.com/fittings/stainless-steel-316-fittings/tri-clamp-fittings/spools.html |
 | 1b | Spool 3"×12", 316 (sink; 2 couplings welded on, JS2-W3) | SP-R300-012 | Glacier Tanks | $85.47 | 3 | same | same |
-| 4 | Half coupling 1/2" FNPT, 316 cast 150# (shower ×3, sink ×2), welded radially to the spool | 34-P | BuyFittingsOnline | $4.09 each | "Available" ($40 order minimum) | 300 psi @ 72 °F, CF8M | https://www.buyfittingsonline.com/pipe-fittings-stainless-steel-1-2-in-half-coupling-316-ss-threaded-npt-34-p/ |
+| 4 | Half coupling 1/2" FNPT, 316/316L **forged class 3000** (shower ×3, sink ×2), welded radially to the spool. Rev F (2026-12-29): replaces the cast 150# 34-P on the welder's advice (forged takes welding heat better) | 3034-P | BuyFittingsOnline | not verified (site blocks the fetch) | not verified | ASTM A182 / ASME B16.11; OD 28 mm (1.10"), length 24 mm (0.945") | https://www.buyfittingsonline.com/pipe-fittings-stainless-steel-3000-lb-forged-1-2-in-threaded-npt-half-coupling-316-ss-3034-p/ |
 | 2a | **Shower:** concentric cap reducer 3" × 1.5" TC, 304 (element end) | TCCAPRED30X15 | Brewers Hardware | $22.00 | not shown | overall length 1.375", bore 1.375" | https://www.brewershardware.com/Tri-Clover-Compatible-3-X-1_5-Cap-Style-Reducer.html |
 | 2b | **Shower:** plain end cap 3" TC, 316 (top: cutoff only, two #6-32 holes) | 16AMP-R300 | Glacier Tanks | $23.58 | 3 | 3.583" flange, 0.25" thick | https://www.glaciertanks.com/tri-clamp-ss316-fittings-end-caps-16amp-r300.html |
 | 2c | **Sink:** eccentric cap reducer 3" × 1.5" TC offset, 304 ×2 (element end, port DOWN + cutoff holes; far end, port UP = hot outlet) | B3155MP-G300-150-OFFSET | Glacier Tanks | 2 × $41.99 | 18 | offset and length not published | https://www.glaciertanks.com/tri-clamp-fittings-end-eccentric-cap-reducers-b3155mp-g300-150.html |

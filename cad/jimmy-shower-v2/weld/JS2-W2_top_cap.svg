@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-24T23:51:13.490112</dc:date>
+    <dc:date>2026-12-29T14:51:11.783040</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -95,7 +95,7 @@ L 366.304571 357.90572
 L 368.793983 347.96743 
 L 370.297285 337.832989 
 L 370.8 327.6 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_2">
     <path d="M 395.388 327.6 
@@ -163,7 +163,7 @@ L 389.83382 365.04324
 L 392.909532 352.76431 
 L 394.766888 340.243035 
 L 395.388 327.6 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_3">
     <path d="M 236.502 327.6 
@@ -231,7 +231,7 @@ L 236.336909 328.712951
 L 236.428331 328.347976 
 L 236.483538 327.975798 
 L 236.502 327.6 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_4">
     <path d="M 303.966 327.6 
@@ -299,47 +299,47 @@ L 303.800909 328.712951
 L 303.892331 328.347976 
 L 303.947538 327.975798 
 L 303.966 327.6 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_5">
     <path d="M 108 327.6 
 L 424.8 327.6 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_6">
     <path d="M 266.4 486 
 L 266.4 169.2 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_7">
     <path d="M 232.668 338.4 
 L 232.668 316.8 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_8">
     <path d="M 300.132 338.4 
 L 300.132 316.8 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_9">
     <path d="M 232.668 323.28 
 L 232.668 269.28 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_10">
     <path d="M 300.132 323.28 
 L 300.132 269.28 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_11">
     <path d="M 137.412 331.92 
 L 137.412 493.92 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_12">
     <path d="M 395.388 331.92 
 L 395.388 493.92 
-" clip-path="url(#p7e893a400e)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#peb7e8e6da9)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="patch_2">
     <path d="M 233.171115 273.6 
@@ -413,9 +413,9 @@ z
 " style="fill: #ffffff"/>
     </g>
     <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 388.040186)">2 x #6-32 UNC-2B, BLIND, on a diameter, symmetric about centre</text>
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 397.052783)">#36 (Ø0.1065) drill x 0.18 deep (full dia)</text>
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 406.054834)">thread 0.15 min full, bottoming tap</text>
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 415.056885)">DO NOT BREAK THROUGH (&gt;= 0.07 floor)</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 397.052783)">#36 (Ø0.1065) drill 0.18 MAX TO THE DRILL POINT</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 406.054834)">(0.148 full dia); thread 0.10 min full, bottoming tap</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'" transform="translate(320.4 415.056885)">DO NOT BREAK THROUGH (&gt;= 0.07 floor under the point)</text>
    </g>
    <g id="text_4">
     <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(79.2 135.61959)">NO WELDING ON THIS PART. The hot outlet is a side port on the spool (JS2-W1).</text>
@@ -440,140 +440,140 @@ L 907.2 247.68
 L 907.2 247.68 
 L 773.532 247.68 
 L 773.532 247.68 
-L 773.532 273.6 
-L 773.532 273.6 
-L 758.196 273.6 
-L 758.196 273.6 
+L 773.532 268.9992 
+L 773.532 268.9992 
+L 758.196 268.9992 
+L 758.196 268.9992 
 L 758.196 247.68 
 L 758.196 247.68 
 L 638.604 247.68 
 L 638.604 247.68 
-L 638.604 273.6 
-L 638.604 273.6 
-L 623.268 273.6 
-L 623.268 273.6 
+L 638.604 268.9992 
+L 638.604 268.9992 
+L 623.268 268.9992 
+L 623.268 268.9992 
 L 623.268 247.68 
 L 623.268 247.68 
 L 489.6 247.68 
 L 489.6 247.68 
 L 489.6 263.52 
 z
-" clip-path="url(#p2bf6393a44)" style="fill: url(#h29f71bd0c6)"/>
+" clip-path="url(#p00c2f26e30)" style="fill: url(#haf1edc11a0)"/>
    </g>
    <g id="line2d_13">
     <path d="M 907.2 263.52 
 L 907.2 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_14">
     <path d="M 489.6 263.52 
 L 489.6 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_15">
     <path d="M 956.376 263.52 
 L 907.2 263.52 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_16">
     <path d="M 489.6 263.52 
 L 440.424 263.52 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_17">
     <path d="M 440.424 283.68 
 L 440.424 263.52 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_18">
     <path d="M 956.376 283.68 
 L 440.424 283.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_19">
     <path d="M 956.376 283.68 
 L 956.376 263.52 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_20">
     <path d="M 907.2 247.68 
 L 489.6 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_21">
-    <path d="M 773.532 273.6 
+    <path d="M 773.532 268.9992 
 L 773.532 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_22">
-    <path d="M 773.532 273.6 
-L 758.196 273.6 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 773.532 268.9992 
+L 758.196 268.9992 
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_23">
-    <path d="M 758.196 273.6 
+    <path d="M 758.196 268.9992 
 L 758.196 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_24">
-    <path d="M 638.604 273.6 
+    <path d="M 638.604 268.9992 
 L 638.604 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_25">
-    <path d="M 638.604 273.6 
-L 623.268 273.6 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 638.604 268.9992 
+L 623.268 268.9992 
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_26">
-    <path d="M 623.268 273.6 
+    <path d="M 623.268 268.9992 
 L 623.268 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
    <g id="line2d_27">
     <path d="M 698.4 305.28 
 L 698.4 211.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_28">
     <path d="M 630.936 298.08 
 L 630.936 226.08 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_29">
     <path d="M 765.864 298.08 
 L 765.864 226.08 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke-dasharray: 3.5,0.7,0.7,0.7; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.35"/>
    </g>
    <g id="line2d_30">
     <path d="M 514.08 283.68 
 L 506.88 283.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_31">
     <path d="M 514.08 247.68 
 L 506.88 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_32">
     <path d="M 777.852 273.6 
 L 810.72 273.6 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_33">
     <path d="M 777.852 247.68 
 L 810.72 247.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_34">
     <path d="M 618.948 283.68 
 L 586.08 283.68 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="line2d_35">
     <path d="M 618.948 273.6 
 L 586.08 273.6 
-" clip-path="url(#p2bf6393a44)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
+" clip-path="url(#p00c2f26e30)" style="fill: none; stroke: #000000; stroke-width: 0.45; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
     <path d="M 511.2 283.176885 
@@ -619,13 +619,13 @@ z
    <g id="text_6">
     <g id="patch_12">
      <path d="M 810.12 264.990293 
-L 844.498125 264.990293 
-L 844.498125 256.289707 
+L 878.167266 264.990293 
+L 878.167266 256.289707 
 L 810.12 256.289707 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="810.72" y="262.588535" transform="rotate(-0 810.72 262.588535)">0.18 drill</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="810.72" y="262.588535" transform="rotate(-0 810.72 262.588535)">0.18 max to point</text>
    </g>
    <g id="patch_13">
     <path d="M 590.4 283.176885 
@@ -718,7 +718,7 @@ L 1202.4 746.4
    <text style="font-size: 6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #696969" x="732.96" y="687.958594" transform="rotate(-0 732.96 687.958594)">MATERIAL</text>
   </g>
   <g id="text_14">
-   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="795.6" y="688.478438" transform="rotate(-0 795.6 688.478438)">316 spool + CF8M couplings, filler ER316L (caps: as bought)</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="795.6" y="688.478438" transform="rotate(-0 795.6 688.478438)">316 spool + forged 316/316L couplings, filler ER316L (caps: as bought)</text>
   </g>
   <g id="text_15">
    <text style="font-size: 6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #696969" x="732.96" y="711.958594" transform="rotate(-0 732.96 711.958594)">QTY</text>
@@ -730,7 +730,7 @@ L 1202.4 746.4
    <text style="font-size: 6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #696969" x="732.96" y="735.958594" transform="rotate(-0 732.96 735.958594)">DWG</text>
   </g>
   <g id="text_18">
-   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="795.6" y="736.478438" transform="rotate(-0 795.6 736.478438)">JS2-W2    REV E    DATE 2026-12-24    UNITS: inches    scale as noted</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="795.6" y="736.478438" transform="rotate(-0 795.6 736.478438)">JS2-W2    REV F    DATE 2026-12-29    UNITS: inches    scale as noted</text>
   </g>
   <g id="text_19">
    <text style="font-size: 6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #696969" x="732.96" y="759.958594" transform="rotate(-0 732.96 759.958594)">SOURCE</text>
@@ -739,31 +739,54 @@ L 1202.4 746.4
    <text style="font-size: 6.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="795.6" y="760.08873" transform="rotate(-0 795.6 760.08873)">cad/jimmy-shower-v2/weld/weld_drawings.py from model/tank_unit.py (svdefiant)</text>
   </g>
   <g id="text_21">
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 614.692891)">GENERAL NOTES (all sheets)</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 622.616562)">1. MATERIAL: spools 316 (Glacier SP-R300-018 / -012); couplings 1/2" NPT 150# cast half couplings, CF8M (= 316).</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 631.072891)">2. PROCESS: GTAW (TIG). Filler ER316L.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 638.996562)">3. ARGON BACK-PURGE every coupling weld (the water side must not be exposed to air while hot). No sugaring.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 647.186563)">4. Full penetration at the root, smooth interior, no crevices, no undercut. NO spatter or grinding debris inside.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 655.376562)">5. PASSIVATE after welding and machining (e.g. citric per ASTM A967). Rinse tapped holes and threads.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 663.566563)">6. PROTECT THE TRI-CLAMP FERRULE SEALING FACES on both spool ends (gasket faces and grooves) from heat, arc strike</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 671.756562)">   and spatter: cover them and heat-sink the ferrules. Couplings nearest an end: centred 1.69" from the bottom /</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 679.946563)">   element-end face (weld toe ~1.0" from it) and, shower only, 1.25" from the TOP face (toe ~0.57"). Check both faces are flat after.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 688.136562)">7. LEAK TEST: hydrostatic with water to 70 psi (1.5 x ~45 psi house pressure), assembled on its caps, gaskets</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 696.326563)">   and clamps with the ports plugged. Hold 10 min with no weeps and no pressure drop.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 704.516562)">8. 1/2" NPT threads: protect during welding; chase after welding if distorted.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 712.706563)">9. Inches. Unless noted: linear +/-1/32, angles +/-2 deg. Values marked ASSUMED are the CAD model's assumptions;</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 720.896562)">   measure the real part and tell the owner if it differs. Nothing here is a tight fit.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 729.113906)">QUANTITIES PER VARIANT (1 each):  shower (18", VERTICAL): JS2-W1, W2.   sink (12", HORIZONTAL): JS2-W3, W4.</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 737.276562)">   WELDS: shower 3 couplings (cold inlet, sensor, hot outlet); sink 2 couplings (cold inlet, sensor; its hot outlet is the</text>
-   <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(36 745.466563)">   bought far-end cap). The caps are bought parts: NO welding on any cap; W2 and W4 are drilling and tapping only.</text>
+   <text style="font-weight: 700; font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: start" x="36" y="610.118906" transform="rotate(-0 36 610.118906)">GENERAL NOTES (all sheets)</text>
   </g>
   <g id="text_22">
-   <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="266.4" y="579.238594" transform="rotate(-0 266.4 579.238594)">PLAN — OUTER FACE UP   (scale 1:1)</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 620.866406)">1. MATERIAL: spools 316 (Glacier SP-R300-018 / -012, 0.065" wall). Couplings: 1/2"</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 627.922406)">    NPT class 3000 FORGED half couplings, 316/316L, ASTM A182 / ASME B16.11</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 634.978406)">    (BuyFittingsOnline 3034-P).</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 642.034406)">2. PREP BEFORE WELDING (machining): drill the radial wall holes; saddle-cut each</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 649.090406)">    coupling to the 3.000 OD, fit-up gap &lt;= .010". First FIND THE SPOOL'S FACTORY</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 656.146406)">    FERRULE-TO-TUBE WELDS: if a fitting would land on one, move that fitting along</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 663.202406)">    the axis, AWAY from the end, until its weld toe clears the factory bead by &gt;=</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 670.258406)">    1/8" (same clocking), and tell the owner the new position.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 677.314406)">3. PROCESS: GTAW (TIG), filler ER316L. ARGON BACK-PURGE every coupling weld (water</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 684.370406)">    side not exposed to air while hot; no sugaring).</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 691.426406)">4. WELD: 0.12" fillet all round, fused into both parts, from the OUTSIDE only. No</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 698.482406)">    bevel, groove or full penetration; do not weld through the tube wall. No</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 705.538406)">    undercut. NO spatter or grinding debris inside.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 712.594406)">5. PASSIVATE after welding and machining (e.g. citric per ASTM A967). Rinse tapped</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 720.260719)">    holes and threads.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 726.706406)">6. PROTECT THE TRI-CLAMP FERRULE SEALING FACES on both spool ends from heat, arc</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 733.762406)">    strike and spatter: cover them and heat-sink the ferrules. Nearest couplings:</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 741.058102)">    centred 1.69" from the bottom / element-end face (weld toe ~1.0") and, shower</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(36 747.874406)">    only, 1.25" from the TOP face (toe ~0.57"). Check both faces are flat after.</text>
   </g>
   <g id="text_23">
-   <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="698.4" y="442.438594" transform="rotate(-0 698.4 442.438594)">SECTION A-A (through the axis and both tapped holes)   (scale 2:1)</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 620.866406)">7. 1/2" NPT threads: protect during welding; chase after welding if distorted.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 627.922406)">8. Inches. Unless noted: linear +/-1/32, angles +/-2 deg; coupling axes radial and</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 634.978406)">    square to the tube within 2 deg. Values marked ASSUMED are the CAD model's:</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 642.034406)">    measure the real part and tell the owner if it differs.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 649.090406)">9. LEAK TEST (by the OWNER on the finished unit, not in the welding scope): water to</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 656.146406)">    70 psi (1.5 x ~45 psi house pressure) on its caps, gaskets and clamps, ports</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 663.202406)">    plugged; 10 min, no weeps, no pressure drop.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 670.258406)">10. PRESSURE: no relief valve, by design. The cold inlet has no check valve and</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 677.314406)">    stays open to the house fresh-water accumulator (bladder tank), which takes the</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 684.370406)">    heat expansion (~45 mL even at 160 F), so the tank sees only house pressure</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 691.426406)">    (pump cut-off ~45 psi). A runaway heater is stopped by a 160 F manual-reset</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 698.482406)">    cutoff on the cap, wired in series with the element.</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 705.563016)">QTY PER VARIANT (1 each): shower (18", VERTICAL): JS2-W1, W2. Sink (12",</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 712.594406)">    HORIZONTAL): JS2-W3, W4. WELDS: shower 3 couplings (cold inlet, sensor, hot</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 719.650406)">    outlet); sink 2 (cold inlet, sensor; its hot outlet is the bought far-end cap).</text>
+   <text style="font-size: 6.3px; font-family: 'DejaVu Sans'" transform="translate(378 726.706406)">    NO welding on any cap: W2 and W4 are drilling and tapping only.</text>
   </g>
   <g id="text_24">
+   <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="266.4" y="579.238594" transform="rotate(-0 266.4 579.238594)">PLAN — OUTER FACE UP   (scale 1:1)</text>
+  </g>
+  <g id="text_25">
+   <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="698.4" y="442.438594" transform="rotate(-0 698.4 442.438594)">SECTION A-A (through the axis and both tapped holes)   (scale 2:1)</text>
+  </g>
+  <g id="text_26">
    <g id="patch_17">
     <path d="M 496.41 503.39 
 L 737.811563 503.39 
@@ -779,15 +802,15 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p7e893a400e">
+  <clipPath id="peb7e8e6da9">
    <rect x="43.2" y="50.4" width="446.4" height="518.4"/>
   </clipPath>
-  <clipPath id="p2bf6393a44">
+  <clipPath id="p00c2f26e30">
    <rect x="489.6" y="100.8" width="417.6" height="331.2"/>
   </clipPath>
  </defs>
  <defs>
-  <pattern id="h29f71bd0c6" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+  <pattern id="haf1edc11a0" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
    <rect x="0" y="0" width="73" height="73" fill="none"/>
    <path d="M -36 36 
 L 36 -36 

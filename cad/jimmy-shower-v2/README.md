@@ -30,7 +30,7 @@ Not yet published on the site.
 | `out/control_box.step`, `out/control_box.png`, `out/control_box_internals.png` | Control box assembly and renders. |
 | `out/stl/*.stl` | Per-layer meshes used by the renderer. |
 | `schematics/wiring.py` → `wiring.svg` (`wiring.png` preview) | 120 V, 12 V, DT 6-pin pinout, box-driven solenoid, trigger input, control box internals, firmware rules. |
-| `weld/weld_drawings.py` → `weld/JS2-W1…W4_*.svg`, `weld/jimmy_shower_v2_weld_drawings.pdf` | Rev E sheets: W1 shower 18" spool + 3 radial couplings, W2 shower top cap (drill/tap only), W3 sink 12" spool + 2 radial couplings, W4 sink element-end cap (bought eccentric; drill/tap only). |
+| `weld/weld_drawings.py` → `weld/JS2-W1…W4_*.svg`, `weld/jimmy_shower_v2_weld_drawings.pdf` | Rev F sheets (2026-12-29, after the welder's review: forged couplings, 0.12" fillet from outside only, saddle fit-up <= .010", 2° alignment, tapped-hole depth measured to the drill point, ferrule-weld rule, pressure note): W1 shower 18" spool + 3 radial couplings, W2 shower top cap (drill/tap only), W3 sink 12" spool + 2 radial couplings, W4 sink element-end cap (bought eccentric; drill/tap only). |
 | `schematics/plumbing.py` → `plumbing.svg` (`plumbing.png` preview) | Supply → side inlet → tank → side outlet → solenoid → spigot / rain head; expansion path back to the accumulator. Drawn for the vertical shower, with a sink-horizontal variant note. |
 
 Build: `source /data/workspace/cad/env.sh && bash model/build_all.sh` (build123d 0.15, schemdraw 0.23).
@@ -99,7 +99,7 @@ Rev C was 19.98 (23.06) × 4.41 × 9.53. The extra length is the hot-outlet trai
 
 Every assumed value is tagged `ASSUMED` in the source. Summary:
 - Tri-clamp: flange lip thickness 0.14", gasket 0.06", 3" clamp ring OD 4.30" and ear reach 2.90", 1.5" clamp ring OD 2.60" × 0.50".
-- 1/2" half coupling OD 1.10" × 0.875" long (face 2.375" from the axis), wall hole 0.62", NPT makeup 0.53".
+- 1/2" half coupling (forged class 3000, rev F) OD 1.10" × 0.945" long, 0.84" above the tube crest once saddle-cut (face 2.34" from the axis), wall hole 0.62", NPT makeup 0.53".
 - Cap reducers: 3" face → 1.5" face 1.375" (Brewers Hardware OAL; the eccentric one is assumed the same), eccentric offset 0.60" (not published; geometric max 0.685"), cap face 0.25" thick (for the #6-32 holes).
 - Outlet adapter body Ø1.25" (overall length 1.625" is the vendor's).
 - Element: sheath Ø0.315", leg spacing 0.84", flange 0.14", blade housing Ø1.50" × 1.75".
