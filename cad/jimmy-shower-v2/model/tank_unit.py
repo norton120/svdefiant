@@ -68,10 +68,14 @@ FER15_OD = 1.500          # bom row 3 (14AMP-R150)
 FER15_ID = 1.370          # bom s1 (element goes through ~1.37" bore)
 FER15_FLANGE_OD = 1.988   # bom row 3
 FER15_LEN = 1.375         # the cap reducer's 1.5" ferrule: 3" sealing face -> 1.5" sealing face (= CAPRED_DEPTH)
-# --- rev E welded ports: ordinary 1/2" 150# cast half couplings (34-P, CF8M) on the stock spool ---
-HC_OD = 1.10              # ASSUMED 1/2" 150# cast half coupling OD
-HC_LEN = 0.875            # ASSUMED half coupling length -> FNPT face 2.375" from the axis
-HC_FILLET = 0.12          # ASSUMED fillet weld leg round the welded couplings
+# --- rev F welded ports: 1/2" class 3000 FORGED half couplings, 316/316L (BuyFittingsOnline 3034-P, ASTM A182 /
+#     ASME B16.11) on the stock spool. Welder's advice (2026-12-29): forged holds up to welding heat better than cast.
+HC_OD = 1.10              # ASME B16.11 1/2" class 3000 coupling OD D = 28 mm
+HC_LEN_RAW = 0.945        # ASME B16.11 1/2" half coupling length W/2 = 24 mm
+HC_SADDLE = SPOOL_OD / 2 - math.sqrt((SPOOL_OD / 2) ** 2 - (HC_OD / 2) ** 2)   # saddle depth at the coupling OD (0.105)
+HC_LEN = HC_LEN_RAW - HC_SADDLE   # face height above the tube's OD crest once saddle-cut (0.840) -> FNPT face 2.340" from the axis
+HC_FILLET = 0.12          # fillet weld leg all round (rev F: fillet only, no bevel / groove; welder's recommendation)
+SADDLE_GAP = 0.010        # max fit-up gap, saddle to tube (welder: needed to hold the fittings square on 0.065" wall)
 NPT12_OD = 0.840          # ASME B1.20.1, 1/2" NPT major dia (bom s1)
 NPT12_ENGAGE = 0.53       # ASSUMED hand-tight + wrench makeup of 1/2" NPT
 WALL_HOLE_D = 0.62        # ASSUMED hole through the tube wall under the bung
@@ -126,8 +130,9 @@ CO_BTN_D, CO_BTN_H = 0.20, 0.12      # ASSUMED reset button
 CO_TERM_L = 0.30          # ASSUMED 90-deg bent QC tab reach
 CO_ANG = 90.0             # bracket long axis (hole line) along X, parallel to the wall
 TAP6_D = 0.1065           # #36 tap drill for #6-32 UNC
-TAP6_DEPTH = 0.18         # drill depth to full diameter (cap is 0.25"; leaves 0.07")
-TAP6_THREAD = 0.15        # min full-thread depth (bottoming tap)
+TAP6_TIP = 0.18           # max drill depth INCLUDING the 118 deg point (cap is 0.25"; leaves the 0.07" floor)
+TAP6_DEPTH = TAP6_TIP - 0.3 * TAP6_D   # full-diameter depth (0.148): a 118 deg point is 0.3 x D long
+TAP6_THREAD = 0.10        # min full-thread depth (bottoming tap); screw reach into the cap <= this
 
 # ---------------------------------------------------------------- valve ----
 NIP_LEN = 1.125           # 1/2" x 1-1/8" 316/316L CLOSE nipple, sch 40 (BuyFittingsOnline; standard close length).
@@ -308,7 +313,7 @@ def build(spool_len_in=18.0, insulation=True, orient=None):
     for name, zc, ang in zip(names, pz, port_ang):
         x, y = polar(SPOOL_OD / 2, ang)
         spool -= Pos(inch(x), inch(y), inch(zc)) * radial(Cylinder(inch(WALL_HOLE_D / 2), inch(0.6)), ang)
-        ports.append(half_coupling_side(zc, ang, f"coupling_{name}_34-P_(welded)"))
+        ports.append(half_coupling_side(zc, ang, f"coupling_{name}_3034-P_(welded)"))
     spool = tag(spool, f"spool_3in_x{L:g}in_SP-R300-0{int(L):02d}", "lightsteelblue")
     shell.append(spool)
 
